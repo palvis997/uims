@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ role }} Dashboard | UIMS</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f6fb;
+            color: #263445;
+        }
+
+        .navbar {
+            background: #102b4e;
+            color: white;
+            padding: 20px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .navbar h2 {
+            color: #e6b84c;
+        }
+
+        .navbar a {
+            color: white;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .container {
+            padding: 45px 6%;
+        }
+
+        .welcome {
+            margin-bottom: 35px;
+        }
+
+        .welcome h1 {
+            color: #102b4e;
+            margin-bottom: 10px;
+        }
+
+        .welcome p {
+            color: #66758a;
+        }
+
+        .dashboard-card {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            border: 1px solid #e3e9f1;
+            box-shadow: 0 5px 18px rgba(16, 43, 78, 0.06);
+        }
+
+        .dashboard-card h3 {
+            color: #102b4e;
+            margin-bottom: 12px;
+        }
+
+        .dashboard-card p {
+            color: #66758a;
+            line-height: 1.7;
+        }
+
+        .role {
+            display: inline-block;
+            background: #fff3d4;
+            color: #8a6412;
+            padding: 8px 15px;
+            border-radius: 20px;
+            margin-top: 15px;
+            font-size: 13px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #778397;
+            font-size: 13px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <h2>UIMS</h2>
+
+        <div>
+            <a href="{% url 'notifications:inbox' %}">
+                Notifications ({{ unread_notification_count }})
+            </a>
+            &nbsp; | &nbsp;
+            <a href="{% url 'logout' %}">Sign Out</a>
+        </div>
+    </nav>
+
+    <main class="container">
+
+        <section class="welcome">
+            <h1>Welcome, {{ user.first_name|default:user.username }}</h1>
+
+            <p>
+                Welcome to the University Integrated Management System.
+                Your institutional workspace is ready.
+            </p>
+
+            <span class="role">{{ role }}</span>
+        </section>
+
+        <section class="dashboard-card">
+            <h3>{{ role }} Workspace</h3>
+
+            <p>
+                This is your dedicated UIMS landing page.
+                Role-specific tools and management modules
+                will be added here as we develop the system.
+            </p>
+            {% if user.role == "LIBRARIAN" or user.role == "ADMIN" %}
+                <p>
+                    <a href="{% url 'library:index' %}">
+                        Open Library Management
+                    </a>
+                </p>
+            {% endif %}
+            {% if user.role == "REGISTRAR" or user.role == "ADMIN" %}
+                <p>
+                    <a href="{% url 'timetable:index' %}">
+                        Manage Timetable
+                    </a>
+                </p>
+                <p>
+                    <a href="{% url 'students:enrolment_report' %}">
+                        Enrolment Reports
+                    </a>
+                </p>
+            {% endif %}
+        </section>
+
+    </main>
+
+    <footer>
+        © 2026 University Integrated Management System.
+        All Rights Reserved.
+    </footer>
+
+</body>
+</html>

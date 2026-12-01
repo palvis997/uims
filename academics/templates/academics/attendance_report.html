@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Attendance Report | UIMS</title>
+    <style>
+        body {
+            background: #f1f5f9;
+            color: #1e293b;
+            font-family: Arial, sans-serif;
+            line-height: 1.5;
+            margin: 0;
+        }
+        main {
+            margin: 2rem auto;
+            max-width: 76rem;
+            padding: 1rem;
+        }
+        section {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 0.6rem;
+            margin: 1rem 0;
+            padding: 1.25rem;
+        }
+        .actions, .filters {
+            align-items: end;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+        }
+        label {
+            display: grid;
+            gap: 0.3rem;
+        }
+        input, button, .button {
+            border: 1px solid #cbd5e1;
+            border-radius: 0.3rem;
+            font: inherit;
+            padding: 0.55rem 0.75rem;
+        }
+        button, .button {
+            background: #194f90;
+            color: white;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        .secondary {
+            background: #64748b;
+        }
+        .table-wrapper {
+            overflow-x: auto;
+        }
+        table {
+            border-collapse: collapse;
+            min-width: 48rem;
+            width: 100%;
+        }
+        th, td {
+            border-bottom: 1px solid #e2e8f0;
+            padding: 0.65rem;
+            text-align: left;
+            vertical-align: top;
+        }
+        th {
+            background: #f8fafc;
+        }
+        .error {
+            color: #a11b1b;
+        }
+        @media print {
+            body, section {
+                background: white;
+                border: 0;
+                box-shadow: none;
+            }
+            .no-print {
+                display: none !important;
+            }
+            main {
+                margin: 0;
+                max-width: none;
+                padding: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+<main>
+    <header>
+        <h1>Attendance report</h1>
+        <p>
+            {{ assignment.course.code }} — {{ assignment.course.title }} ·
+            {{ assignment.academic_semester.academic_year }} ·
+            {{ assignment.academic_semester.get_semester_display }}
+        </p>
+        <p>
+            Rate = present + late, divided by non-excused records.
+            Excused records are excluded from the denominator.
+        </p>
+    </header>
+
+    <section class="no-print">
+        <form method="get" class="filters">
+            <label for="start_date">
+                From
+                <input id="start_date" name="start_date" type="date"
+                       value="{{ start_date }}">
+            </label>
+            <label for="end_date">
+                Through
+                <input id="end_date" name="end_date" type="date"
+                       value="{{ end_date }}">
+            </label>
+            <button type="submit">Filter report</button>
+            <a class="button secondary"
+               href="{% url 'academics:attendance_report' assignment.pk %}">
+                Clear dates
+            </a>
+        </form>
+        {% for error in date_errors %}
+            <p class="error" role="alert">{{ error }}</p>
+        {% endfor %}
+        {% if not date_errors and summaries %}
+            <div class="actions">
+                <a class="button" href="?{{ summary_csv_query }}">
+                    Download summary CSV
+                </a>
+                <a class="button" href="?{{ detail_csv_query }}">
+                    Download session detail CSV
+                </a>
+            </div>
+        {% endif %}
+    </section>
+
+    {% if not date_errors %}
+        <section>
+            <h2>Student summary</h2>
+            <p>{{ session_count }} session(s); {{ summaries|length }} student(s).</p>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th scope="col">Admission number</th>
+                            <th scope="col">Student</th>
+                            <th scope="col">Programme</th>
+                            <th scope="col">Present</th>
+                            <th scope="col">Late</th>
+                            <th scope="col">Absent</th>
+                            <th scope="col">Excused</th>
+                            <th scope="col">Eligible sessions</th>
+                            <th scope="col">Attendance rate</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for summary in summaries %}
+                            <tr>
+                                <td>{{ summary.student.admission_number }}</td>
+                                <td>
+                                    {{ summary.student.first_name }}
+                                    {% if summary.student.middle_name %}{{ summary.student.middle_name }} {% endif %}
+                                    {{ summary.student.last_name }}
+                                </td>
+                                <td>{{ summary.student.programme.name }}</td>
+                                <td>{{ summary.counts.PRESENT }}</td>
+                                <td>{{ summary.counts.LATE }}</td>
+                                <td>{{ summary.counts.ABSENT }}</td>
+                                <td>{{ summary.counts.EXCUSED }}</td>
+                                <td>{{ summary.eligible_sessions }}</td>
+                                <td>
+                                    {% if summary.attendance_rate is not None %}
+                                        {{ summary.attendance_rate|floatformat:2 }}%
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="9">No attendance records were found for this period.</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section>
+            <h2>Session-by-session detail</h2>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th scope="col">Date and time</th>
+                            <th scope="col">Student</th>
+                            <th scope="col">Programme</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">Topic</th>
+                            <th scope="col">Marked by</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for record in records %}
+                            <tr>
+                                <td>
+                                    {{ record.session.session_date }}
+                                    {{ record.session.start_time|time:"H:i" }}
+                                </td>
+                                <td>
+                                    {{ record.course_registration.student.admission_number }} —
+                                    {{ record.course_registration.student.first_name }}
+                                    {{ record.course_registration.student.last_name }}
+                                </td>
+                                <td>{{ record.course_registration.student.programme.name }}</td>
+                                <td>{{ record.get_status_display }}</td>
+                                <td>{{ record.session.topic|default:"—" }}</td>
+                                <td>{{ record.marked_by.get_username }}</td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="6">No attendance detail is available for this period.</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    {% endif %}
+
+    <p class="no-print">
+        <a href="{% url 'academics:attendance_sessions' assignment.pk %}">
+            Back to attendance sessions
+        </a>
+        · <a href="{% url 'notifications:inbox' %}">
+            Notifications ({{ unread_notification_count }})
+        </a>
+    </p>
+</main>
+</body>
+</html>

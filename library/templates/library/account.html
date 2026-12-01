@@ -1,0 +1,219 @@
+{% extends "library/base.html" %}
+
+{% block title %}My Library Account | UIMS{% endblock %}
+
+{% block extra_head %}
+<style>
+    .account-header-box {
+        margin-bottom: 2rem;
+    }
+
+    .account-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+    }
+
+    .record-card {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-md);
+        padding: 1.25rem;
+        margin-bottom: 1rem;
+    }
+
+    body.light-mode .record-card {
+        background: #f8fafc;
+        border-color: #e2e8f0;
+    }
+
+    .record-card:last-child {
+        margin-bottom: 0;
+    }
+
+    .record-card h3 {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: var(--text-main);
+        margin-bottom: 0.5rem;
+    }
+
+    .record-meta-line {
+        font-size: 0.88rem;
+        color: var(--text-muted);
+        margin-bottom: 0.25rem;
+    }
+
+    .record-meta-line strong {
+        color: var(--text-main);
+    }
+
+    .badge-status-onloan {
+        background: rgba(245, 158, 11, 0.15);
+        color: #f59e0b;
+        border: 1px solid rgba(245, 158, 11, 0.3);
+        padding: 0.2rem 0.6rem;
+        border-radius: 9999px;
+        font-size: 0.75rem;
+        font-weight: 700;
+    }
+
+    .badge-status-overdue {
+        background: rgba(239, 68, 68, 0.15);
+        color: #ef4444;
+        border: 1px solid rgba(239, 68, 68, 0.3);
+        padding: 0.2rem 0.6rem;
+        border-radius: 9999px;
+        font-size: 0.75rem;
+        font-weight: 700;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="account-header-box d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <div>
+        <h1 class="h2 fw-bold text-main m-0">My library account</h1>
+        <p class="text-muted mt-1 mb-0">Your personal borrowing, reservation, and fine history.</p>
+    </div>
+    <div>
+        <a href="{% url 'library:circulation_history' %}" class="btn-uims-outline btn-sm">
+            <i class="fa-solid fa-magnifying-glass me-1"></i> Search and filter borrowing history
+        </a>
+    </div>
+</div>
+
+<div class="account-grid">
+    <!-- Borrowing history -->
+    <section class="uims-card" aria-labelledby="loans-heading">
+        <div class="card-gold-header">
+            <h2 id="loans-heading">
+                <i class="fa-solid fa-book-reader"></i>
+                <span>Borrowing history</span>
+            </h2>
+            <span class="badge-availability badge-available">{{ loans|length }} loan(s)</span>
+        </div>
+
+        {% for loan in loans %}
+            <article class="record-card">
+                <h3>{{ loan.copy.book.title }}</h3>
+                <div class="record-meta-line"><strong>Barcode:</strong> {{ loan.copy.barcode }}</div>
+                <div class="record-meta-line"><strong>Checked out:</strong> {{ loan.checked_out_at|date:"d M Y H:i" }}</div>
+                <div class="record-meta-line"><strong>Due date:</strong> {{ loan.due_date }}</div>
+                {% if loan.returned_at %}
+                    <div class="record-meta-line text-success">
+                        <strong>Returned:</strong> {{ loan.returned_at|date:"d M Y H:i" }}
+                    </div>
+                {% else %}
+                    <div class="mt-2">
+                        {% if loan.overdue_days %}
+                            <span class="badge-status-overdue">
+                                <i class="fa-solid fa-triangle-exclamation me-1"></i> Overdue by {{ loan.overdue_days }} day(s)
+                            </span>
+                        {% else %}
+                            <span class="badge-status-onloan">
+                                <i class="fa-solid fa-clock me-1"></i> On loan
+                            </span>
+                        {% endif %}
+                    </div>
+                {% endif %}
+            </article>
+        {% empty %}
+            <div class="p-4 text-center text-muted">
+                <i class="fa-solid fa-inbox fa-2x mb-2 d-block opacity-50"></i>
+                <p class="m-0">You have no borrowing history.</p>
+            </div>
+        {% endfor %}
+    </section>
+
+    <!-- Reservations -->
+    <section class="uims-card" aria-labelledby="reservations-heading">
+        <div class="card-gold-header">
+            <h2 id="reservations-heading">
+                <i class="fa-solid fa-list-check"></i>
+                <span>Reservations</span>
+            </h2>
+            <span class="badge-availability badge-available">{{ reservations|length }} reservation(s)</span>
+        </div>
+
+        {% for reservation in reservations %}
+            <article class="record-card">
+                <h3>{{ reservation.book.title }}</h3>
+                <div class="record-meta-line"><strong>Status:</strong> {{ reservation.get_status_display }}</div>
+                <div class="record-meta-line"><strong>Requested:</strong> {{ reservation.created_at|date:"d M Y H:i" }}</div>
+                {% if reservation.status == "READY" %}
+                    <div class="record-meta-line text-success">
+                        <strong>Copy barcode:</strong> {{ reservation.assigned_copy.barcode }}
+                    </div>
+                    <div class="record-meta-line text-warning">
+                        <strong>Collect by:</strong> {{ reservation.hold_expires_at|date:"d M Y H:i" }}
+                    </div>
+                {% endif %}
+                {% if reservation.status == "WAITING" or reservation.status == "READY" %}
+                    <form method="post" action="{% url 'library:cancel_reservation' reservation.pk %}" class="mt-3">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-outline-danger btn-sm">
+                            <i class="fa-solid fa-ban me-1"></i> Cancel reservation
+                        </button>
+                    </form>
+                {% endif %}
+            </article>
+        {% empty %}
+            <div class="p-4 text-center text-muted">
+                <i class="fa-solid fa-bookmark fa-2x mb-2 d-block opacity-50"></i>
+                <p class="m-0">You have no reservations.</p>
+            </div>
+        {% endfor %}
+    </section>
+
+    <!-- Fines and transaction history -->
+    <section class="uims-card" aria-labelledby="fines-heading">
+        <div class="card-gold-header">
+            <h2 id="fines-heading">
+                <i class="fa-solid fa-receipt"></i>
+                <span>Fines and transaction history</span>
+            </h2>
+            <span class="badge-availability badge-available">{{ fines|length }} record(s)</span>
+        </div>
+
+        {% for fine in fines %}
+            <article class="record-card">
+                <h3>{{ fine.loan.copy.book.title }}</h3>
+                <div class="record-meta-line"><strong>Assessed:</strong> KES {{ fine.amount_assessed }}</div>
+                <div class="record-meta-line">
+                    <strong>Outstanding:</strong>
+                    {% if fine.loan.fine_balance %}
+                        <span class="text-danger fw-bold">KES {{ fine.loan.fine_balance }}</span>
+                    {% else %}
+                        <span class="text-success fw-bold">KES 0.00 (Settled)</span>
+                    {% endif %}
+                </div>
+
+                <div class="mt-3 pt-2 border-top border-secondary border-opacity-25">
+                    <div class="small fw-bold text-muted mb-2">Transactions:</div>
+                    {% for entry in fine.transactions.all %}
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 py-1 border-bottom border-secondary border-opacity-10 small">
+                            <div>
+                                <span class="badge bg-secondary me-1">{{ entry.get_transaction_type_display }}</span>
+                                <span class="fw-bold">KES {{ entry.amount }}</span>
+                                <span class="text-muted">({{ entry.recorded_at|date:"d M Y H:i" }})</span>
+                                {% if entry.reference %} — <span class="text-muted">{{ entry.reference }}</span>{% endif %}
+                            </div>
+                            <a href="{% url 'library:fine_receipt' entry.pk %}" class="btn-uims-outline btn-sm py-0 px-2" style="font-size: 0.75rem;">
+                                <i class="fa-solid fa-receipt me-1"></i> View receipt
+                            </a>
+                        </div>
+                    {% empty %}
+                        <p class="text-muted small m-0">No payment or waiver has been recorded.</p>
+                    {% endfor %}
+                </div>
+            </article>
+        {% empty %}
+            <div class="p-4 text-center text-muted">
+                <i class="fa-solid fa-circle-check fa-2x mb-2 d-block opacity-50 text-success"></i>
+                <p class="m-0">You have no assessed library fines.</p>
+            </div>
+        {% endfor %}
+    </section>
+</div>
+{% endblock %}

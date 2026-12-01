@@ -1,0 +1,310 @@
+{% extends "library/base.html" %}
+
+{% block title %}Library Reports | UIMS{% endblock %}
+
+{% block extra_head %}
+<style>
+    .reports-stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+        gap: 1.25rem;
+        margin: 1.5rem 0 2rem;
+    }
+
+    .report-stat-card {
+        background: var(--surface-card);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-lg);
+        padding: 1.25rem;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.12);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+
+    .report-stat-label {
+        font-size: 0.78rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--uims-gold);
+    }
+
+    .report-stat-val {
+        font-size: 1.9rem;
+        font-weight: 800;
+        color: var(--text-main);
+        margin: 0.35rem 0 0;
+    }
+
+    .report-stat-val.text-warning-glow {
+        color: #ef4444;
+    }
+
+    .reports-table-card {
+        background: var(--surface-card);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+        margin-bottom: 2rem;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.12);
+    }
+
+    .uims-reports-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 0;
+        color: var(--text-main);
+    }
+
+    .uims-reports-table th {
+        background: rgba(11, 19, 41, 0.95);
+        color: var(--uims-gold);
+        font-size: 0.8rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        padding: 0.85rem 1rem;
+        border-bottom: 1px solid var(--border-color);
+        text-align: left;
+    }
+
+    body.light-mode .uims-reports-table th {
+        background: #f1f5f9;
+        color: #0b1329;
+        border-bottom: 1px solid #cbd5e1;
+    }
+
+    .uims-reports-table td {
+        padding: 0.75rem 1rem;
+        border-bottom: 1px solid var(--border-subtle);
+        vertical-align: middle;
+        font-size: 0.9rem;
+    }
+
+    .uims-reports-table tr:hover {
+        background: rgba(255, 255, 255, 0.02);
+    }
+
+    body.light-mode .uims-reports-table tr:hover {
+        background: #f8fafc;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-2">
+    <div>
+        <h1 class="h2 fw-bold text-main m-0">Library reports</h1>
+        <p class="text-muted mt-1 mb-0">Live summaries calculated from UIMS library records.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a class="btn-uims-gold" href="{% url 'library:export_loans_csv' %}">
+            <i class="fa-solid fa-file-csv me-1"></i> Export circulation history (CSV)
+        </a>
+        <a class="btn-uims-outline" href="{% url 'library:index' %}">
+            <i class="fa-solid fa-arrow-left me-1"></i> Back to library workspace
+        </a>
+    </div>
+</div>
+
+<!-- 10 Aggregated Statistics Cards -->
+<div class="reports-stats-grid">
+    <div class="report-stat-card">
+        <div class="report-stat-label">Active book titles</div>
+        <div class="report-stat-val">{{ total_books }}</div>
+    </div>
+    <div class="report-stat-card">
+        <div class="report-stat-label">Physical copies</div>
+        <div class="report-stat-val">{{ total_copies }}</div>
+    </div>
+    <div class="report-stat-card">
+        <div class="report-stat-label">Available copies</div>
+        <div class="report-stat-val text-success">{{ available_copies }}</div>
+    </div>
+    <div class="report-stat-card">
+        <div class="report-stat-label">Borrowed copies</div>
+        <div class="report-stat-val">{{ borrowed_copies }}</div>
+    </div>
+    <div class="report-stat-card">
+        <div class="report-stat-label">Active loans</div>
+        <div class="report-stat-val">{{ active_loans }}</div>
+    </div>
+    <div class="report-stat-card">
+        <div class="report-stat-label">Overdue loans</div>
+        <div class="report-stat-val {% if overdue_loans %}text-warning-glow{% endif %}">
+            {{ overdue_loans }}
+        </div>
+    </div>
+    <div class="report-stat-card">
+        <div class="report-stat-label">Active borrowers</div>
+        <div class="report-stat-val">{{ active_borrowers }}</div>
+    </div>
+    <div class="report-stat-card">
+        <div class="report-stat-label">Outstanding fines (KES)</div>
+        <div class="report-stat-val">{{ outstanding_fines }}</div>
+    </div>
+    <div class="report-stat-card">
+        <div class="report-stat-label">Waiting reservations</div>
+        <div class="report-stat-val">{{ waiting_reservations }}</div>
+    </div>
+    <div class="report-stat-card">
+        <div class="report-stat-label">Ready for collection</div>
+        <div class="report-stat-val text-warning">{{ ready_reservations }}</div>
+    </div>
+</div>
+
+<!-- Most borrowed books -->
+<section class="uims-card p-0 reports-table-card">
+    <div class="card-gold-header px-4 pt-3 pb-2 m-0">
+        <h2>
+            <i class="fa-solid fa-ranking-star"></i>
+            <span>Most borrowed books</span>
+        </h2>
+    </div>
+    <div class="table-responsive">
+        <table class="uims-reports-table">
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Authors</th>
+                    <th>Loans</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for book in most_borrowed %}
+                    <tr>
+                        <td class="fw-bold">{{ book.title }}</td>
+                        <td class="text-muted">{{ book.authors }}</td>
+                        <td><span class="badge bg-secondary">{{ book.borrow_count }}</span></td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="3" class="text-center text-muted p-4">No borrowing history is available.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<!-- Monthly borrowing trends -->
+<section class="uims-card p-0 reports-table-card">
+    <div class="card-gold-header px-4 pt-3 pb-2 m-0">
+        <h2>
+            <i class="fa-solid fa-chart-line"></i>
+            <span>Monthly borrowing</span>
+        </h2>
+    </div>
+    <div class="table-responsive">
+        <table class="uims-reports-table">
+            <thead>
+                <tr>
+                    <th>Month</th>
+                    <th>Loans started</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for month in monthly_borrowing %}
+                    <tr>
+                        <td class="fw-semibold">{{ month.month|date:"F Y" }}</td>
+                        <td><span class="badge bg-primary">{{ month.total }}</span></td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="2" class="text-center text-muted p-4">No borrowing history is available.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<!-- Recent circulation activity -->
+<section class="uims-card p-0 reports-table-card">
+    <div class="card-gold-header px-4 pt-3 pb-2 m-0">
+        <h2>
+            <i class="fa-solid fa-timeline"></i>
+            <span>Recent circulation activity</span>
+        </h2>
+    </div>
+    <div class="table-responsive">
+        <table class="uims-reports-table">
+            <thead>
+                <tr>
+                    <th>When</th>
+                    <th>Action</th>
+                    <th>Book</th>
+                    <th>Borrower</th>
+                    <th>Staff</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for event in recent_activity %}
+                    <tr>
+                        <td>{{ event.recorded_at|date:"d M Y H:i" }}</td>
+                        <td><span class="badge bg-dark">{{ event.get_action_display }}</span></td>
+                        <td>{{ event.loan.copy.book.title }}</td>
+                        <td>{{ event.loan.borrower }}</td>
+                        <td>{{ event.performed_by }}</td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center text-muted p-4">No circulation activity is available.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<!-- Recent fine transactions -->
+<section class="uims-card p-0 reports-table-card">
+    <div class="card-gold-header px-4 pt-3 pb-2 m-0">
+        <h2>
+            <i class="fa-solid fa-receipt"></i>
+            <span>Recent fine transactions</span>
+        </h2>
+    </div>
+    <div class="table-responsive">
+        <table class="uims-reports-table">
+            <thead>
+                <tr>
+                    <th>When</th>
+                    <th>Type</th>
+                    <th>Book</th>
+                    <th>Borrower</th>
+                    <th>Amount (KES)</th>
+                    <th>Reference</th>
+                    <th>Receipt</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for entry in recent_transactions %}
+                    <tr>
+                        <td>{{ entry.recorded_at|date:"d M Y H:i" }}</td>
+                        <td>
+                            <span class="badge {% if entry.transaction_type == 'PAYMENT' %}bg-success{% else %}bg-info text-dark{% endif %}">
+                                {{ entry.get_transaction_type_display }}
+                            </span>
+                        </td>
+                        <td>{{ entry.fine.loan.copy.book.title }}</td>
+                        <td>{{ entry.fine.loan.borrower }}</td>
+                        <td class="fw-bold">KES {{ entry.amount }}</td>
+                        <td>{{ entry.reference|default:"—" }}</td>
+                        <td>
+                            <a href="{% url 'library:fine_receipt' entry.pk %}" class="btn-uims-outline btn-sm py-0 px-2" style="font-size: 0.8rem;">
+                                View record
+                            </a>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center text-muted p-4">No fine transactions are available.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

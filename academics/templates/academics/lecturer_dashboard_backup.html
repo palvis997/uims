@@ -1,0 +1,241 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lecturer Dashboard | UIMS</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f6fa;
+            color: #263445;
+        }
+
+        .header {
+            background: #142d4e;
+            color: white;
+            padding: 22px 6%;
+        }
+
+        .header h1 {
+            font-size: 23px;
+        }
+
+        .header p {
+            margin-top: 6px;
+            color: #d4dfed;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1150px;
+            margin: 35px auto;
+        }
+
+        .welcome {
+            margin-bottom: 25px;
+        }
+
+        .welcome h2 {
+            font-size: 25px;
+            margin-bottom: 8px;
+        }
+
+        .welcome p {
+            color: #64748b;
+        }
+
+        .profile-card {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .profile-card p {
+            margin: 9px 0;
+        }
+
+        .section-title {
+            margin-bottom: 18px;
+        }
+
+        .course-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 20px;
+        }
+
+        .course-card {
+            background: white;
+            padding: 23px;
+            border-radius: 10px;
+            border-left: 5px solid #2463a6;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .course-card h3 {
+            margin-bottom: 12px;
+            color: #173b63;
+        }
+
+        .course-card p {
+            margin: 9px 0;
+            color: #526174;
+        }
+
+        .status {
+            display: inline-block;
+            margin-top: 12px;
+            padding: 6px 12px;
+            border-radius: 20px;
+            background: #dcfce7;
+            color: #166534;
+            font-size: 13px;
+        }
+
+        .empty {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            color: #64748b;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 25px;
+            color: #64748b;
+            margin-top: 40px;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                width: 94%;
+            }
+
+            .header h1 {
+                font-size: 20px;
+            }
+        }
+
+        .view-class-btn {
+    display: inline-block;
+    margin-top: 15px;
+    padding: 11px 18px;
+    background: #1769aa;
+    color: white;
+    text-decoration: none;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: bold;
+    transition: background 0.2s ease;
+}
+
+.view-class-btn:hover {
+    background: #104b7c;
+}
+    </style>
+</head>
+
+<body>
+
+    <header class="header">
+        <h1>University Integrated Management System</h1>
+        <p>Lecturer Portal</p>
+    </header>
+
+    <main class="container">
+
+        <section class="welcome">
+            <h2>Welcome, {{ lecturer.first_name }} {{ lecturer.last_name }}</h2>
+            <p>Manage your teaching assignments and academic activities.</p>
+        </section>
+
+        <section class="profile-card">
+            <h3>Lecturer Information</h3>
+
+            <p><strong>Staff Number:</strong> {{ lecturer.staff_number }}</p>
+
+            <p><strong>Department:</strong> {{ lecturer.department.name }}</p>
+
+            <p><strong>Designation:</strong> {{ lecturer.designation }}</p>
+
+            <p><strong>Email:</strong> {{ lecturer.email }}</p>
+        </section>
+
+        <section>
+            <h2 class="section-title">My Assigned Courses</h2>
+
+            {% if assignments %}
+                <div class="course-grid">
+
+                    {% for assignment in assignments %}
+
+                        <article class="course-card">
+
+                            <h3>{{ assignment.course.code }}</h3>
+
+                            <p>
+                                <strong>Course:</strong>
+                                {{ assignment.course.title }}
+                            </p>
+
+                            <p>
+                                <strong>Department:</strong>
+                                {{ assignment.course.department.name }}
+                            </p>
+
+                            <p>
+                                <strong>Academic Year:</strong>
+                                {{ assignment.academic_semester.academic_year }}
+                            </p>
+
+                            <p>
+                                <strong>Semester:</strong>
+                                {{ assignment.academic_semester.semester }}
+                            </p>
+
+                            <span class="status">Active Assignment</span>
+
+                            <a href="{% url 'academics:lecturer_class_list' assignment.id %}"
+   class="view-class-btn">
+    View Class
+</a>
+
+<a href="{% url 'academics:attendance_sessions' assignment.id %}"
+   class="view-class-btn">
+    Manage Attendance
+</a>
+
+                        </article>
+
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                <div class="empty">
+                    No active course assignments are currently available.
+                </div>
+
+            {% endif %}
+        </section>
+
+    </main>
+
+    <footer class="footer">
+        University Integrated Management System
+    </footer>
+
+</body>
+</html>

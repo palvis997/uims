@@ -1,0 +1,541 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Notification Centre | University Student Portal</title>
+
+    <style>
+        :root {
+            --primary: #123b63;
+            --primary-dark: #0a2540;
+            --primary-accent: #2563eb;
+            --primary-light: #eff6ff;
+            --success: #166534;
+            --success-bg: #dcfce7;
+            --warning: #92400e;
+            --warning-bg: #fef3c7;
+            --danger: #991b1b;
+            --danger-bg: #fee2e2;
+            --border-color: #e2e8f0;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --card-bg: #ffffff;
+            --radius-lg: 14px;
+            --radius-md: 8px;
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.06);
+            --shadow-lg: 0 10px 25px -5px rgba(15, 23, 42, 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: #f8fafc;
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Top Bar */
+        .topbar {
+            background: var(--primary);
+            color: white;
+            padding: 14px 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .brand-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: white;
+        }
+
+        .brand-badge {
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            font-weight: 800;
+            font-size: 13px;
+            padding: 5px 9px;
+            border-radius: 6px;
+            letter-spacing: 0.5px;
+        }
+
+        .brand-name {
+            font-size: 17px;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+        }
+
+        .brand-sub {
+            font-size: 12px;
+            color: #93c5fd;
+            display: block;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .nav-btn {
+            color: #e2e8f0;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+            padding: 7px 14px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .nav-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+
+        /* Container */
+        .container {
+            max-width: 1040px;
+            margin: 28px auto;
+            padding: 0 20px 60px;
+            width: 100%;
+        }
+
+        /* Hero Banner */
+        .page-banner {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border-radius: var(--radius-lg);
+            padding: 26px 32px;
+            margin-bottom: 26px;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 18px;
+        }
+
+        .banner-info h1 {
+            font-size: 26px;
+            font-weight: 800;
+            margin-bottom: 6px;
+            letter-spacing: -0.4px;
+        }
+
+        .banner-info p {
+            color: #bfdbfe;
+            font-size: 14px;
+        }
+
+        .banner-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .btn-mark-all {
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            padding: 9px 18px;
+            border-radius: var(--radius-md);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-mark-all:hover {
+            background: white;
+            color: var(--primary);
+        }
+
+        /* Notifications List */
+        .notifications-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .notification-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 20px 24px;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            gap: 18px;
+            align-items: flex-start;
+            position: relative;
+            transition: all 0.2s ease;
+        }
+
+        .notification-card.unread {
+            background: #ffffff;
+            border-left: 4px solid var(--primary-accent);
+            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.08);
+        }
+
+        .notification-card.read {
+            background: #fafbfe;
+            opacity: 0.85;
+            border-left: 4px solid #cbd5e1;
+        }
+
+        .notification-card:hover {
+            box-shadow: var(--shadow-md);
+            transform: translateY(-1px);
+        }
+
+        .notification-icon-box {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+            background: var(--primary-light);
+            color: var(--primary-accent);
+        }
+
+        .notification-card.unread .notification-icon-box {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .notification-card.read .notification-icon-box {
+            background: #f1f5f9;
+            color: #64748b;
+        }
+
+        .notification-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .notification-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 6px;
+            flex-wrap: wrap;
+        }
+
+        .notification-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .notification-meta-tags {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .badge-type {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            padding: 3px 8px;
+            border-radius: 4px;
+            background: #e2e8f0;
+            color: #334155;
+            letter-spacing: 0.3px;
+        }
+
+        .badge-status-unread {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 4px;
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .notification-message {
+            font-size: 14px;
+            color: #475569;
+            line-height: 1.5;
+            margin-bottom: 12px;
+        }
+
+        .notification-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 12px;
+            color: var(--text-muted);
+            border-top: 1px solid #f1f5f9;
+            padding-top: 10px;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .notification-time {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .notification-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-action-primary {
+            background: var(--primary-accent);
+            color: white;
+            text-decoration: none;
+            padding: 6px 14px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: background 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .btn-action-primary:hover {
+            background: #1d4ed8;
+        }
+
+        .btn-action-ghost {
+            background: transparent;
+            color: #64748b;
+            border: 1px solid #cbd5e1;
+            padding: 5px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .btn-action-ghost:hover {
+            background: #f1f5f9;
+            color: var(--text-main);
+        }
+
+        /* Empty State */
+        .empty-state {
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 60px 24px;
+            text-align: center;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .empty-icon {
+            font-size: 56px;
+            margin-bottom: 16px;
+            display: inline-block;
+        }
+
+        .empty-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 8px;
+        }
+
+        .empty-desc {
+            font-size: 14px;
+            color: var(--text-muted);
+            max-width: 440px;
+            margin: 0 auto 20px;
+            line-height: 1.5;
+        }
+
+        /* Footer */
+        .portal-footer {
+            margin-top: auto;
+            text-align: center;
+            padding: 24px 20px;
+            color: var(--text-muted);
+            font-size: 12px;
+            border-top: 1px solid var(--border-color);
+            background: white;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header Navigation -->
+    <header class="topbar">
+        <a href="{% url 'students:dashboard' %}" class="brand-group">
+            <span class="brand-badge">UIMS</span>
+            <div>
+                <span class="brand-name">University Student Portal</span>
+                <span class="brand-sub">Integrated Academic Information System</span>
+            </div>
+        </a>
+
+        <nav class="nav-actions">
+            <a href="{% url 'students:dashboard' %}" class="nav-btn">
+                <span>📊 Dashboard</span>
+            </a>
+            <a href="{% url 'students:course_registration' %}" class="nav-btn">
+                <span>📝 Course Registration</span>
+            </a>
+            <a href="{% url 'finance:student_account' %}" class="nav-btn">
+                <span>💳 Finance</span>
+            </a>
+            <a href="{% url 'students:gpa' %}" class="nav-btn">
+                <span>🎓 GPA & Transcript</span>
+            </a>
+            <a href="{% url 'timetable:index' %}" class="nav-btn">
+                <span>📅 Timetable</span>
+            </a>
+            <a href="{% url 'accommodation:applications' %}" class="nav-btn">
+                <span>🏢 Housing</span>
+            </a>
+            <form method="post" action="{% url 'logout' %}" style="display:inline; margin: 0;">
+                {% csrf_token %}
+                <button type="submit" class="nav-btn" style="cursor:pointer; background:rgba(239, 68, 68, 0.2); border-color:rgba(239, 68, 68, 0.3); color:#fca5a5;">
+                    <span>🚪 Log Out</span>
+                </button>
+            </form>
+        </nav>
+    </header>
+
+    <div class="container">
+        <!-- Banner -->
+        <div class="page-banner">
+            <div class="banner-info">
+                <h1>Notification Centre</h1>
+                <p>Stay informed with official university broadcasts, academic updates, and administrative alerts.</p>
+            </div>
+
+            <div class="banner-actions">
+                {% if unread_count %}
+                    <form method="post" action="{% url 'notifications:mark_all_read' %}" style="margin: 0;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn-mark-all">
+                            ✓ Mark all as read ({{ unread_count }})
+                        </button>
+                    </form>
+                {% else %}
+                    <span style="font-size: 13px; color: #bfdbfe; background: rgba(255, 255, 255, 0.1); padding: 7px 14px; border-radius: 6px;">
+                        ✓ All notifications caught up
+                    </span>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Notifications List -->
+        {% if notifications %}
+            <div class="notifications-wrapper">
+                {% for notification in notifications %}
+                    <article class="notification-card {% if notification.is_read %}read{% else %}unread{% endif %}">
+                        <div class="notification-icon-box">
+                            {% if "result" in notification.title|lower or "grade" in notification.title|lower or "academic" in notification.title|lower %}
+                                🎓
+                            {% elif "fee" in notification.title|lower or "payment" in notification.title|lower or "invoice" in notification.title|lower %}
+                                💳
+                            {% elif "hostel" in notification.title|lower or "bed" in notification.title|lower or "room" in notification.title|lower %}
+                                🏢
+                            {% elif "library" in notification.title|lower or "book" in notification.title|lower %}
+                                📚
+                            {% elif "timetable" in notification.title|lower or "schedule" in notification.title|lower %}
+                                📅
+                            {% else %}
+                                🔔
+                            {% endif %}
+                        </div>
+
+                        <div class="notification-content">
+                            <div class="notification-header">
+                                <h2 class="notification-title">{{ notification.title }}</h2>
+                                <div class="notification-meta-tags">
+                                    <span class="badge-type">{{ notification.get_event_type_display }}</span>
+                                    {% if not notification.is_read %}
+                                        <span class="badge-status-unread">New</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <p class="notification-message">{{ notification.message }}</p>
+
+                            <div class="notification-footer">
+                                <div class="notification-time">
+                                    <span>🕒 {{ notification.created_at|date:"d M Y, H:i" }}</span>
+                                    <span>·</span>
+                                    <span>{% if notification.is_read %}Read{% else %}Unread{% endif %}</span>
+                                </div>
+
+                                <div class="notification-actions">
+                                    {% if not notification.is_read %}
+                                        <form method="post" action="{% url 'notifications:mark_read' notification.pk %}" style="display:inline; margin: 0;">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn-action-primary">
+                                                {% if notification.target_url %}
+                                                    Open & Mark Read →
+                                                {% else %}
+                                                    Mark as read
+                                                {% endif %}
+                                            </button>
+                                        </form>
+                                    {% elif notification.target_url %}
+                                        <a href="{{ notification.target_url }}" class="btn-action-ghost">
+                                            Open Resource →
+                                        </a>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <div class="empty-icon">📭</div>
+                <h3 class="empty-title">No Notifications Yet</h3>
+                <p class="empty-desc">You are all caught up! When official notices, grade publications, fee receipts, or hostel allocations are issued, they will appear right here.</p>
+                <a href="{% url 'students:dashboard' %}" class="btn-action-primary" style="padding: 10px 22px; font-size: 14px;">
+                    Return to Student Dashboard
+                </a>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Portal Footer -->
+    <footer class="portal-footer">
+        <p>University Integrated Management System (UIMS) &copy; 2026. All rights reserved.</p>
+        <p style="margin-top: 4px; color: #94a3b8;">For portal inquiries or technical assistance, contact the University ICT Support Desk.</p>
+    </footer>
+
+</body>
+</html>

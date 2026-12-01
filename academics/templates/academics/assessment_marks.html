@@ -1,0 +1,379 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enter Assessment Marks | UIMS</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f6fa;
+            color: #26364a;
+        }
+
+        .header {
+            background: #142d4e;
+            color: white;
+            padding: 22px 5%;
+        }
+
+        .header h1 {
+            font-size: 23px;
+            margin-bottom: 7px;
+        }
+
+        .header p {
+            color: #d5dfeb;
+            font-size: 14px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #2463a6;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .assessment-card {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+        }
+
+        .assessment-card h2 {
+            color: #142d4e;
+            margin-bottom: 18px;
+        }
+
+        .details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 18px;
+        }
+
+        .detail {
+            background: #f5f7fa;
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        .detail span {
+            display: block;
+            color: #6b7787;
+            font-size: 12px;
+            margin-bottom: 7px;
+        }
+
+        .detail strong {
+            color: #142d4e;
+        }
+
+        .table-card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+        }
+
+        .table-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .table-heading h2 {
+            color: #142d4e;
+        }
+
+        .student-count {
+            background: #eaf1fa;
+            color: #2463a6;
+            padding: 8px 13px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 750px;
+        }
+
+        th {
+            background: #142d4e;
+            color: white;
+            padding: 14px 12px;
+            text-align: left;
+            font-size: 13px;
+        }
+
+        td {
+            padding: 13px 12px;
+            border-bottom: 1px solid #e7ebf0;
+            font-size: 13px;
+        }
+
+        tr:hover td {
+            background: #f8fafc;
+        }
+
+        .mark-input,
+        .feedback-input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #d5dce5;
+            border-radius: 6px;
+            outline: none;
+        }
+
+        .mark-input:focus,
+        .feedback-input:focus {
+            border-color: #2463a6;
+        }
+
+        .mark-input {
+            max-width: 110px;
+        }
+
+        .feedback-input {
+            min-width: 160px;
+        }
+
+        .save-button {
+            background: #2463a6;
+            color: white;
+            border: none;
+            padding: 13px 24px;
+            border-radius: 7px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        .save-button:hover {
+            background: #142d4e;
+        }
+
+        .messages {
+            margin-bottom: 20px;
+        }
+
+        .message {
+            padding: 13px;
+            border-radius: 7px;
+            margin-bottom: 9px;
+            background: #eaf1fa;
+            color: #142d4e;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 35px;
+            color: #6b7787;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 25px;
+            color: #7b8795;
+            font-size: 13px;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 0 12px;
+            }
+
+            .assessment-card,
+            .table-card {
+                padding: 16px;
+            }
+
+            .header h1 {
+                font-size: 19px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="header">
+    <h1>University Integrated Management System</h1>
+    <p>Lecturer Portal / Assessment Management / Enter Marks</p>
+</header>
+
+<main class="container">
+
+    <a href="{% url 'academics:assessment_list' assignment.pk %}"
+       class="back-link">
+        ← Back to Assessments
+    </a>
+
+    {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+                <div class="message">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <section class="assessment-card">
+        <h2>Assessment Information</h2>
+
+        <div class="details">
+            <div class="detail">
+                <span>Course</span>
+                <strong>{{ assignment.course }}</strong>
+            </div>
+
+            <div class="detail">
+                <span>Assessment Title</span>
+                <strong>{{ assessment.title }}</strong>
+            </div>
+
+            <div class="detail">
+                <span>Assessment Type</span>
+                <strong>{{ assessment.get_assessment_type_display }}</strong>
+            </div>
+
+            <div class="detail">
+                <span>Maximum Marks</span>
+                <strong>{{ assessment.maximum_marks }}</strong>
+            </div>
+
+            <div class="detail">
+                <span>Weight</span>
+                <strong>{{ assessment.weight_percentage }}%</strong>
+            </div>
+
+            <div class="detail">
+                <span>Assessment Date</span>
+                <strong>{{ assessment.assessment_date }}</strong>
+            </div>
+        </div>
+    </section>
+
+    <section class="table-card">
+
+        <div class="table-heading">
+            <h2>Student Marks Entry</h2>
+            <span class="student-count">
+                {{ student_count }} Students
+            </span>
+        </div>
+
+        {% if mark_rows %}
+
+            <form method="POST">
+                {% csrf_token %}
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Admission Number</th>
+                                <th>Student Name</th>
+                                <th>Marks / {{ assessment.maximum_marks }}</th>
+                                <th>Feedback</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for row in mark_rows %}
+                                {% with registration=row.registration %}
+                                <tr>
+                                    <td>{{ forloop.counter }}</td>
+
+                                    <td>
+                                        {{ registration.student.admission_number }}
+                                    </td>
+
+                                    <td>
+                                        {{ registration.student.first_name }}
+                                        {{ registration.student.middle_name }}
+                                        {{ registration.student.last_name }}
+                                    </td>
+
+                                    <td>
+                                        <input
+                                            type="number"
+                                            name="marks_{{ registration.pk }}"
+                                            class="mark-input"
+                                            min="0"
+                                            max="{{ assessment.maximum_marks }}"
+                                            step="0.01"
+                                            value="{% if row.existing_mark %}{{ row.existing_mark.marks_obtained }}{% endif %}"
+                                            placeholder="Enter marks"
+                                        >
+                                    </td>
+
+                                    <td>
+                                        <input
+                                            type="text"
+                                            name="feedback_{{ registration.pk }}"
+                                            class="feedback-input"
+                                            value="{% if row.existing_mark %}{{ row.existing_mark.feedback }}{% endif %}"
+                                            placeholder="Optional feedback"
+                                        >
+                                    </td>
+                                </tr>
+                                {% endwith %}
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <button type="submit" class="save-button">
+                    Save Student Marks
+                </button>
+
+            </form>
+
+        {% else %}
+
+            <div class="empty">
+                <h3>No Eligible Students Found</h3>
+                <p>There are currently no eligible course registrations for this assessment.</p>
+            </div>
+
+        {% endif %}
+
+    </section>
+
+</main>
+
+<footer class="footer">
+    University Integrated Management System
+</footer>
+
+</body>
+</html>

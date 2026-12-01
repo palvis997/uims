@@ -1,0 +1,593 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Lecturer Dashboard | UIMS</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6fa;
+            color: #263445;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            width: 250px;
+            background: #142d4e;
+            color: white;
+            padding: 28px 20px;
+            flex-shrink: 0;
+        }
+
+        .brand {
+            font-size: 21px;
+            font-weight: bold;
+            color: #f2c14e;
+            margin-bottom: 8px;
+        }
+
+        .brand-subtitle {
+            font-size: 12px;
+            color: #cbd5e1;
+            margin-bottom: 40px;
+        }
+
+        .nav-title {
+            font-size: 11px;
+            color: #94a3b8;
+            text-transform: uppercase;
+            margin-bottom: 15px;
+            letter-spacing: 1px;
+        }
+
+        .nav-link {
+            display: block;
+            padding: 13px 14px;
+            color: #dbe5f1;
+            text-decoration: none;
+            border-radius: 7px;
+            margin-bottom: 9px;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: #25466c;
+            color: #f2c14e;
+        }
+
+        .sidebar-footer {
+            margin-top: 45px;
+            border-top: 1px solid #34516f;
+            padding-top: 20px;
+        }
+
+        /* MAIN CONTENT */
+
+        .main {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .topbar {
+            background: white;
+            padding: 20px 35px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            border-bottom: 1px solid #e5eaf1;
+        }
+
+        .topbar h2 {
+            font-size: 20px;
+            color: #173b63;
+        }
+
+        .portal-label {
+            background: #fff4d6;
+            color: #916600;
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .content {
+            padding: 35px;
+            max-width: 1400px;
+            margin: auto;
+        }
+
+        /* WELCOME */
+
+        .welcome {
+            background: linear-gradient(120deg, #142d4e, #2463a6);
+            color: white;
+            padding: 32px;
+            border-radius: 12px;
+            margin-bottom: 28px;
+        }
+
+        .welcome h1 {
+            font-size: 27px;
+            margin-bottom: 12px;
+        }
+
+        .welcome p {
+            color: #dce8f5;
+            line-height: 1.6;
+        }
+
+        .welcome .welcome-tag {
+            display: inline-block;
+            margin-top: 18px;
+            padding: 8px 13px;
+            background: rgba(255,255,255,0.13);
+            border-radius: 20px;
+            font-size: 12px;
+        }
+
+        /* SUMMARY */
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 18px;
+            margin-bottom: 30px;
+        }
+
+        .summary-card {
+            background: white;
+            padding: 23px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+            border: 1px solid #e9edf3;
+        }
+
+        .summary-card p {
+            color: #718096;
+            font-size: 13px;
+            margin-bottom: 12px;
+        }
+
+        .summary-card h2 {
+            color: #173b63;
+            font-size: 29px;
+        }
+
+        .summary-card small {
+            display: block;
+            color: #64748b;
+            margin-top: 8px;
+        }
+
+        /* PROFILE */
+
+        .profile-card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 32px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+        }
+
+        .section-title {
+            color: #173b63;
+            font-size: 20px;
+            margin-bottom: 20px;
+        }
+
+        .profile-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 22px;
+        }
+
+        .profile-item small {
+            display: block;
+            color: #8491a3;
+            margin-bottom: 7px;
+        }
+
+        .profile-item strong {
+            color: #263445;
+            font-size: 14px;
+        }
+
+        /* COURSES */
+
+        .course-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+            gap: 20px;
+        }
+
+        .course-card {
+            background: white;
+            padding: 24px;
+            border-radius: 10px;
+            border: 1px solid #e6ebf2;
+            border-top: 4px solid #2463a6;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .course-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+        }
+
+        .course-code {
+            color: #2463a6;
+            font-size: 12px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+
+        .course-card h3 {
+            color: #173b63;
+            font-size: 19px;
+            margin-bottom: 17px;
+        }
+
+        .course-card p {
+            color: #64748b;
+            font-size: 13px;
+            margin: 11px 0;
+            line-height: 1.5;
+        }
+
+        .status {
+            display: inline-block;
+            margin-top: 12px;
+            padding: 7px 12px;
+            border-radius: 20px;
+            background: #dcfce7;
+            color: #166534;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .course-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 9px;
+            margin-top: 20px;
+        }
+
+        .action-btn {
+            display: inline-block;
+            padding: 10px 13px;
+            background: #1769aa;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        .action-btn:hover {
+            background: #104b7c;
+        }
+
+        .attendance-btn {
+            background: #173b63;
+        }
+
+        .attendance-btn:hover {
+            background: #0d253f;
+        }
+
+        .empty {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            color: #64748b;
+            border: 1px solid #e6ebf2;
+        }
+
+        /* FOOTER */
+
+        .footer {
+            padding: 25px;
+            text-align: center;
+            color: #8491a3;
+            font-size: 12px;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 800px) {
+            .sidebar {
+                width: 190px;
+            }
+
+            .content {
+                padding: 22px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .layout {
+                display: block;
+            }
+
+            .sidebar {
+                width: 100%;
+                padding: 18px;
+            }
+
+            .brand-subtitle {
+                margin-bottom: 18px;
+            }
+
+            .sidebar-footer {
+                margin-top: 15px;
+            }
+
+            .topbar {
+                padding: 18px;
+            }
+
+            .content {
+                padding: 18px;
+            }
+
+            .welcome {
+                padding: 23px;
+            }
+
+            .welcome h1 {
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar">
+
+        <div class="brand">UIMS</div>
+
+        <div class="brand-subtitle">
+            University Integrated Management System
+        </div>
+
+        <p class="nav-title">Lecturer Workspace</p>
+
+        <a href="{% url 'academics:lecturer_dashboard' %}"
+           class="nav-link active">
+            Dashboard
+        </a>
+
+        <a href="{% url 'notifications:inbox' %}" class="nav-link">
+            Notifications ({{ unread_notification_count }})
+        </a>
+
+        <a href="#profile" class="nav-link">
+            My Profile
+        </a>
+
+        <a href="#courses" class="nav-link">
+            My Courses
+        </a>
+
+        <a href="{% url 'library:index' %}" class="nav-link">
+            Library
+        </a>
+
+        <a href="{% url 'timetable:index' %}" class="nav-link">
+            Timetable
+        </a>
+
+        <div class="sidebar-footer">
+            <a href="{% url 'logout' %}" class="nav-link">
+                Sign Out
+            </a>
+        </div>
+
+    </aside>
+
+    <div class="main">
+
+        <header class="topbar">
+            <h2>Lecturer Dashboard</h2>
+            <span class="portal-label">LECTURER PORTAL</span>
+        </header>
+
+        <main class="content">
+
+            <section class="welcome">
+
+                <h1>
+                    Welcome, {{ lecturer.first_name }} {{ lecturer.last_name }}
+                </h1>
+
+                <p>
+                    Welcome to your academic workspace.
+                    Manage your teaching assignments and academic activities
+                    from one central location.
+                </p>
+
+                <span class="welcome-tag">
+                    University Academic Portal
+                </span>
+
+            </section>
+
+            <section class="summary-grid">
+
+                <div class="summary-card">
+                    <p>Assigned Courses</p>
+                    <h2>{{ assignments|length }}</h2>
+                    <small>Active teaching assignments</small>
+                </div>
+
+                <div class="summary-card">
+                    <p>Department</p>
+                    <h2 style="font-size: 19px;">
+                        {{ lecturer.department.name }}
+                    </h2>
+                    <small>Your academic department</small>
+                </div>
+
+                <div class="summary-card">
+                    <p>Designation</p>
+                    <h2 style="font-size: 19px;">
+                        {{ lecturer.designation }}
+                    </h2>
+                    <small>Your staff position</small>
+                </div>
+
+            </section>
+
+            <section class="profile-card" id="profile">
+
+                <h2 class="section-title">Lecturer Information</h2>
+
+                <div class="profile-grid">
+
+                    <div class="profile-item">
+                        <small>Full Name</small>
+                        <strong>
+                            {{ lecturer.first_name }} {{ lecturer.last_name }}
+                        </strong>
+                    </div>
+
+                    <div class="profile-item">
+                        <small>Staff Number</small>
+                        <strong>{{ lecturer.staff_number }}</strong>
+                    </div>
+
+                    <div class="profile-item">
+                        <small>Department</small>
+                        <strong>{{ lecturer.department.name }}</strong>
+                    </div>
+
+                    <div class="profile-item">
+                        <small>Designation</small>
+                        <strong>{{ lecturer.designation }}</strong>
+                    </div>
+
+                    <div class="profile-item">
+                        <small>Email Address</small>
+                        <strong>{{ lecturer.email }}</strong>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <section id="courses">
+
+                <h2 class="section-title">My Assigned Courses</h2>
+
+                {% if assignments %}
+
+                    <div class="course-grid">
+
+                        {% for assignment in assignments %}
+
+                            <article class="course-card">
+
+                                <div class="course-code">
+                                    {{ assignment.course.code }}
+                                </div>
+
+                                <h3>
+                                    {{ assignment.course.title }}
+                                </h3>
+
+                                <p>
+                                    <strong>Department:</strong>
+                                    {{ assignment.course.department.name }}
+                                </p>
+
+                                <p>
+                                    <strong>Academic Year:</strong>
+                                    {{ assignment.academic_semester.academic_year }}
+                                </p>
+
+                                <p>
+                                    <strong>Semester:</strong>
+                                    {{ assignment.academic_semester.semester }}
+                                </p>
+
+                                <span class="status">
+                                    Active Assignment
+                                </span>
+
+                                <div class="course-actions">
+
+                            <div class="course-actions">
+
+    <a href="{% url 'academics:lecturer_class_list' assignment.id %}"
+       class="action-btn">
+        View Class
+    </a>
+
+    <a href="{% url 'academics:attendance_sessions' assignment.id %}"
+       class="action-btn attendance-btn">
+        Manage Attendance
+    </a>
+
+    <a href="{% url 'academics:assessment_list' assignment.id %}"
+       class="action-btn">
+        Manage Assessments
+    </a>
+
+</div>        
+
+                            </article>
+
+                        {% endfor %}
+
+                    </div>
+
+                {% else %}
+
+                    <div class="empty">
+                        No active course assignments are currently available.
+                    </div>
+
+                {% endif %}
+
+            </section>
+
+        </main>
+
+        <footer class="footer">
+            University Integrated Management System
+            <br><br>
+            Lecturer Academic Workspace
+        </footer>
+
+    </div>
+
+</div>
+
+</body>
+</html>

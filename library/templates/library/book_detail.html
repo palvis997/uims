@@ -1,0 +1,144 @@
+{% extends "library/base.html" %}
+
+{% block title %}{{ book.title }} | UIMS Library{% endblock %}
+
+{% block extra_head %}
+<style>
+    .book-detail-wrapper {
+        max-width: 880px;
+        margin: 0 auto;
+    }
+
+    .book-meta-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 1rem;
+        margin: 1.5rem 0;
+    }
+
+    .book-meta-item {
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-md);
+        padding: 0.85rem 1rem;
+    }
+
+    body.light-mode .book-meta-item {
+        background: #f8fafc;
+        border-color: #e2e8f0;
+    }
+
+    .book-meta-label {
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: var(--uims-gold);
+        letter-spacing: 0.05em;
+        margin-bottom: 0.25rem;
+    }
+
+    .book-meta-val {
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: var(--text-main);
+    }
+
+    .book-desc-content {
+        white-space: pre-line;
+        line-height: 1.7;
+        color: var(--text-muted);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="book-detail-wrapper">
+    <div class="mb-3">
+        <a href="{% url 'library:index' %}" class="btn-uims-outline btn-sm">
+            <i class="fa-solid fa-arrow-left me-1"></i> Back to catalogue
+        </a>
+    </div>
+
+    <article class="uims-card">
+        <div class="card-gold-header">
+            <h2>
+                <i class="fa-solid fa-book-open"></i>
+                <span>{{ book.title }}</span>
+            </h2>
+            {% if book.available_copy_count %}
+                <span class="badge-availability badge-available">
+                    <i class="fa-solid fa-circle-check"></i>
+                    <span>{{ book.available_copy_count }} available to borrow</span>
+                </span>
+            {% else %}
+                <span class="badge-availability badge-unavailable">
+                    <i class="fa-solid fa-circle-xmark"></i>
+                    <span>No copies currently available</span>
+                </span>
+            {% endif %}
+        </div>
+
+        <p class="text-muted fs-5 mb-4">By <strong>{{ book.authors }}</strong></p>
+
+        <div class="book-meta-grid">
+            <div class="book-meta-item">
+                <div class="book-meta-label">Category</div>
+                <div class="book-meta-val">{{ book.category }}</div>
+            </div>
+
+            {% if book.isbn %}
+                <div class="book-meta-item">
+                    <div class="book-meta-label">ISBN</div>
+                    <div class="book-meta-val">{{ book.isbn }}</div>
+                </div>
+            {% endif %}
+
+            {% if book.publisher %}
+                <div class="book-meta-item">
+                    <div class="book-meta-label">Publisher</div>
+                    <div class="book-meta-val">{{ book.publisher }}</div>
+                </div>
+            {% endif %}
+
+            {% if book.publication_year %}
+                <div class="book-meta-item">
+                    <div class="book-meta-label">Publication Year</div>
+                    <div class="book-meta-val">{{ book.publication_year }}</div>
+                </div>
+            {% endif %}
+
+            <div class="book-meta-item">
+                <div class="book-meta-label">Copies in catalogue</div>
+                <div class="book-meta-val">{{ book.total_copy_count }}</div>
+            </div>
+        </div>
+
+        {% if book.description %}
+            <section aria-labelledby="description-heading" class="mt-4 pt-3 border-top border-secondary border-opacity-25">
+                <h3 id="description-heading" class="h5 text-gold mb-3">
+                    <i class="fa-solid fa-circle-info me-1"></i> About this book
+                </h3>
+                <p class="book-desc-content">{{ book.description }}</p>
+            </section>
+        {% endif %}
+
+        {% if can_reserve and not book.available_copy_count %}
+            <div class="mt-4 pt-3 border-top border-secondary border-opacity-25">
+                {% if has_active_reservation %}
+                    <div class="alert alert-warning d-flex align-items-center gap-2 mb-0" role="alert">
+                        <i class="fa-solid fa-bell"></i>
+                        <span>You already have an active reservation for this book.</span>
+                    </div>
+                {% else %}
+                    <form method="post" action="{% url 'library:reserve' book.pk %}">
+                        {% csrf_token %}
+                        <button class="btn-uims-gold" type="submit">
+                            <i class="fa-solid fa-calendar-check me-1"></i> Join reservation queue
+                        </button>
+                    </form>
+                {% endif %}
+            </div>
+        {% endif %}
+    </article>
+</div>
+{% endblock %}

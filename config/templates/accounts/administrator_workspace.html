@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Administration Workspace | UIMS</title>
+
+    <!-- Typography & Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --navy-base: #0b1329;
+            --navy-surface: #131d3b;
+            --navy-card: rgba(19, 29, 59, 0.85);
+            --gold-accent: #d4af37;
+            --gold-hover: #b8972e;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --border-subtle: rgba(212, 175, 55, 0.22);
+            --border-card: rgba(255, 255, 255, 0.08);
+            --radius-lg: 16px;
+            --radius-md: 10px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: linear-gradient(135deg, #070c1a 0%, #0b1329 50%, #101c3d 100%);
+            background-attachment: fixed;
+            color: var(--text-primary);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            line-height: 1.6;
+        }
+
+        /* Executive Header */
+        header {
+            background: rgba(11, 19, 41, 0.95);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-subtle);
+            padding: 0.85rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-brand-wrap {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            text-decoration: none;
+            color: var(--text-primary);
+            font-weight: 700;
+            font-size: 1.15rem;
+        }
+
+        .header-brand-wrap i {
+            color: var(--gold-accent);
+            font-size: 1.35rem;
+        }
+
+        .header-nav-links {
+            display: flex;
+            align-items: center;
+            gap: 1.25rem;
+            font-size: 0.9rem;
+        }
+
+        .header-nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.2s ease;
+        }
+
+        .header-nav-links a:hover {
+            color: var(--gold-accent);
+        }
+
+        .badge-admin-role {
+            background: rgba(212, 175, 55, 0.15);
+            color: var(--gold-accent);
+            border: 1px solid var(--gold-accent);
+            padding: 0.2rem 0.6rem;
+            border-radius: 9999px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        /* Main Container */
+        main {
+            flex: 1;
+            max-width: 1280px;
+            width: 100%;
+            margin: 2.5rem auto;
+            padding: 0 1.5rem;
+        }
+
+        /* Welcome Banner */
+        .admin-banner {
+            background: var(--navy-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            margin-bottom: 2.5rem;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+        }
+
+        .admin-banner h1 {
+            color: var(--text-primary);
+            font-size: clamp(1.6rem, 3.5vw, 2.2rem);
+            font-weight: 800;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .admin-banner h1 i {
+            color: var(--gold-accent);
+        }
+
+        .admin-banner p {
+            color: var(--text-secondary);
+            margin: 0.5rem 0 0;
+            font-size: 1rem;
+            max-width: 650px;
+        }
+
+        .system-health-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(16, 185, 129, 0.15);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            color: #10b981;
+            padding: 0.45rem 1rem;
+            border-radius: 9999px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .system-health-dot {
+            width: 8px;
+            height: 8px;
+            background: #10b981;
+            border-radius: 50%;
+            box-shadow: 0 0 8px #10b981;
+        }
+
+        /* Workspaces Grid */
+        .workspaces {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .workspace-card {
+            background: var(--navy-card);
+            border: 1px solid var(--border-card);
+            border-radius: var(--radius-lg);
+            padding: 1.75rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(8px);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .workspace-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--gold-accent);
+            box-shadow: 0 8px 30px rgba(212, 175, 55, 0.15);
+        }
+
+        .workspace-icon-box {
+            width: 48px;
+            height: 48px;
+            border-radius: var(--radius-md);
+            background: rgba(212, 175, 55, 0.12);
+            color: var(--gold-accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.35rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .workspace-card h2 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--gold-accent);
+            margin: 0 0 0.65rem;
+        }
+
+        .workspace-card p {
+            color: var(--text-secondary);
+            font-size: 0.92rem;
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+            flex-grow: 1;
+        }
+
+        .workspace-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: var(--gold-accent);
+            color: #0b1329;
+            font-size: 0.9rem;
+            font-weight: 650;
+            padding: 0.6rem 1.15rem;
+            border-radius: var(--radius-md);
+            text-decoration: none;
+            transition: all 0.2s ease;
+            width: fit-content;
+        }
+
+        .workspace-link:hover {
+            background: var(--gold-hover);
+            color: #0b1329;
+            box-shadow: 0 2px 12px rgba(212, 175, 55, 0.35);
+        }
+
+        .workspace-sublink {
+            display: inline-block;
+            margin-top: 0.75rem;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: color 0.2s ease;
+        }
+
+        .workspace-sublink:hover {
+            color: var(--gold-accent);
+            text-decoration: underline;
+        }
+
+        /* Footer */
+        footer {
+            background: rgba(11, 19, 41, 0.95);
+            border-top: 1px solid var(--border-card);
+            padding: 1.5rem 2rem;
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            margin-top: auto;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <a href="{% url 'home' %}" class="header-brand-wrap">
+            <i class="fa-solid fa-graduation-cap"></i>
+            <span>UIMS <span style="color: var(--gold-accent);">Executive Administration</span></span>
+        </a>
+
+        <div class="header-nav-links">
+            <a href="{% url 'home' %}">UIMS home</a>
+            <span class="text-secondary opacity-50" aria-hidden="true">&bull;</span>
+            <a href="{% url 'notifications:inbox' %}">
+                <i class="fa-solid fa-bell me-1"></i> Notifications ({{ unread_notification_count }})
+            </a>
+            <span class="text-secondary opacity-50" aria-hidden="true">&bull;</span>
+            <div class="d-none d-md-flex align-items-center gap-2">
+                <span class="badge-admin-role">System Administrator</span>
+                <span class="text-secondary small">{{ request.user.username }}</span>
+            </div>
+            <span class="text-secondary opacity-50" aria-hidden="true">&bull;</span>
+            <a href="{% url 'logout' %}" class="text-danger">
+                <i class="fa-solid fa-right-from-bracket me-1"></i> Sign out
+            </a>
+        </div>
+    </header>
+
+    <main>
+        <div class="admin-banner">
+            <div>
+                <h1>
+                    <i class="fa-solid fa-gauge-high"></i>
+                    <span>Administration workspace</span>
+                </h1>
+                <p>
+                    Welcome, {{ request.user.get_full_name|default:request.user.username }}.
+                    Use the existing, permission-controlled UIMS workspaces below.
+                </p>
+            </div>
+            <div class="system-health-pill">
+                <div class="system-health-dot"></div>
+                <span>UIMS Engine &bull; PostgreSQL Active</span>
+            </div>
+        </div>
+
+        <div class="workspaces">
+            <!-- 1. System & Academic Records (Django Admin) -->
+            <section class="workspace-card">
+                <div class="workspace-icon-box">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <h2>System and academic records</h2>
+                <p>
+                    Open Django administration to manage accounts and the
+                    academic, student, finance, library, and timetable records
+                    available to your assigned permissions.
+                </p>
+                <div>
+                    <a class="workspace-link" href="{% url 'admin:index' %}">
+                        <i class="fa-solid fa-database me-1"></i> Open system administration
+                    </a>
+                </div>
+            </section>
+
+            <!-- 2. Enrolment Reporting -->
+            <section class="workspace-card">
+                <div class="workspace-icon-box">
+                    <i class="fa-solid fa-user-graduate"></i>
+                </div>
+                <h2>Enrolment reporting</h2>
+                <p>
+                    Review course registration totals and student rosters for
+                    an academic semester with CSV data downloads.
+                </p>
+                <div>
+                    <a class="workspace-link" href="{% url 'students:enrolment_report' %}">
+                        <i class="fa-solid fa-file-waveform me-1"></i> Open enrolment report
+                    </a>
+                </div>
+            </section>
+
+            <!-- 3. Finance -->
+            <section class="workspace-card">
+                <div class="workspace-icon-box">
+                    <i class="fa-solid fa-coins"></i>
+                </div>
+                <h2>Finance</h2>
+                <p>
+                    Review student accounts, fee schedules, and semester
+                    finance reporting.
+                </p>
+                <div>
+                    <a class="workspace-link" href="{% url 'finance:dashboard' %}">
+                        <i class="fa-solid fa-wallet me-1"></i> Open finance workspace
+                    </a>
+                    <div>
+                        <a class="workspace-sublink" href="{% url 'finance:semester_report' %}">
+                            <i class="fa-solid fa-arrow-right me-1"></i> Open semester finance report
+                        </a>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 4. LibraryHub Management -->
+            <section class="workspace-card">
+                <div class="workspace-icon-box">
+                    <i class="fa-solid fa-book-bookmark"></i>
+                </div>
+                <h2>Library</h2>
+                <p>
+                    Open the existing catalog, circulation, and fines
+                    management workspace powered by the integrated LibraryHub engine.
+                </p>
+                <div>
+                    <a class="workspace-link" href="{% url 'library:index' %}">
+                        <i class="fa-solid fa-book-open me-1"></i> Open library workspace
+                    </a>
+                </div>
+            </section>
+
+            <!-- 5. Timetable -->
+            <section class="workspace-card">
+                <div class="workspace-icon-box">
+                    <i class="fa-solid fa-calendar-days"></i>
+                </div>
+                <h2>Timetable</h2>
+                <p>
+                    Review schedules and manage rooms and class slots using
+                    the existing timetable controls and cohort conflict detectors.
+                </p>
+                <div>
+                    <a class="workspace-link" href="{% url 'timetable:index' %}">
+                        <i class="fa-solid fa-chalkboard-user me-1"></i> Open timetable workspace
+                    </a>
+                </div>
+            </section>
+
+            <!-- 6. Student Housing & Accommodation -->
+            <section class="workspace-card">
+                <div class="workspace-icon-box">
+                    <i class="fa-solid fa-hotel"></i>
+                </div>
+                <h2>Accommodation</h2>
+                <p>
+                    Manage hostels, blocks, rooms, and numbered beds, and review
+                    student accommodation requests.
+                </p>
+                <div>
+                    <a class="workspace-link" href="{% url 'accommodation:applications' %}">
+                        <i class="fa-solid fa-bed me-1"></i> Open accommodation workspace
+                    </a>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer>
+        <div>University Integrated Management System &bull; Executive Administrative Console</div>
+        <div class="small opacity-50 mt-1">Role-protected, permission-enforced institutional platform.</div>
+    </footer>
+</body>
+</html>

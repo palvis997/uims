@@ -1,0 +1,653 @@
+{% extends "library/base.html" %}
+
+{% block title %}Library Dashboard | UIMS{% endblock %}
+
+{% block extra_head %}
+<style>
+    .welcome-banner {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+
+    .welcome-title {
+        font-size: clamp(1.5rem, 3vw, 2.1rem);
+        font-weight: 800;
+        color: var(--text-main);
+        margin: 0;
+    }
+
+    .welcome-subtitle {
+        color: var(--text-muted);
+        margin-top: 0.35rem;
+        font-size: 0.95rem;
+    }
+
+    /* Stats Grid */
+    .dashboard-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+        gap: 1.25rem;
+        margin-bottom: 2rem;
+    }
+
+    .stat-box {
+        background: var(--surface-card);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-lg);
+        padding: 1.25rem 1.5rem;
+        backdrop-filter: blur(8px);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.12);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+
+    .stat-box-label {
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--uims-gold);
+    }
+
+    .stat-box-value {
+        font-size: 2.2rem;
+        font-weight: 800;
+        color: var(--text-main);
+        margin: 0.4rem 0;
+        line-height: 1.1;
+    }
+
+    .stat-box-note {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+    }
+
+    /* Catalog Search and Filter Form */
+    .catalog-search-bar {
+        display: flex;
+        align-items: flex-end;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+        margin-bottom: 1.5rem;
+    }
+
+    .catalog-search-field {
+        flex: 1;
+        min-width: 250px;
+    }
+
+    .catalog-search-field label {
+        display: block;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--text-muted);
+        margin-bottom: 0.4rem;
+    }
+
+    .catalog-search-input {
+        width: 100%;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-md);
+        color: var(--text-main);
+        padding: 0.6rem 0.9rem;
+        font-size: 0.95rem;
+    }
+
+    body.light-mode .catalog-search-input {
+        background: #ffffff;
+        border-color: #cbd5e1;
+        color: #0f172a;
+    }
+
+    .catalog-search-input:focus {
+        border-color: var(--uims-gold);
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.2);
+    }
+
+    /* Book Cards Grid */
+    .book-cards-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+        gap: 1.25rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .book-item-card {
+        background: var(--surface-card);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-lg);
+        padding: 1.25rem;
+        display: flex;
+        flex-direction: column;
+        transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .book-item-card:hover {
+        transform: translateY(-3px);
+        border-color: var(--uims-gold);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25);
+    }
+
+    .book-cover-placeholder {
+        width: 48px;
+        height: 48px;
+        border-radius: var(--radius-md);
+        background: rgba(212, 175, 55, 0.15);
+        color: var(--uims-gold);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.4rem;
+        margin-bottom: 1rem;
+    }
+
+    .book-item-title {
+        font-size: 1.05rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        line-height: 1.3;
+    }
+
+    .book-item-title a {
+        color: var(--text-main);
+        text-decoration: none;
+    }
+
+    .book-item-title a:hover {
+        color: var(--uims-gold);
+    }
+
+    .book-item-meta {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        margin-bottom: 0.35rem;
+        overflow-wrap: anywhere;
+    }
+
+    .book-item-meta strong {
+        color: var(--text-main);
+    }
+
+    .badge-availability {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 0.3rem 0.65rem;
+        border-radius: 9999px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        margin-top: auto;
+        padding-top: 0.5rem;
+    }
+
+    .badge-available {
+        background: rgba(16, 185, 129, 0.15);
+        color: #10b981;
+        border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    .badge-unavailable {
+        background: rgba(239, 68, 68, 0.15);
+        color: #ef4444;
+        border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    /* Grid for Loans & Management Tools */
+    .loans-responsive-grid,
+    .management-tools-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 1.25rem;
+    }
+
+    .tool-box-card {
+        background: var(--surface-card);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-lg);
+        padding: 1.25rem;
+    }
+
+    .tool-box-card h3 {
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: var(--uims-gold);
+        margin-bottom: 0.5rem;
+    }
+
+    .tool-box-card p {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+    }
+
+    .tool-box-card form {
+        margin-top: 0.75rem;
+    }
+
+    .tool-box-card form p {
+        margin-bottom: 0.75rem;
+    }
+
+    .tool-box-card label {
+        display: block;
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--text-muted);
+        margin-bottom: 0.25rem;
+    }
+
+    .tool-box-card input,
+    .tool-box-card select,
+    .tool-box-card textarea {
+        width: 100%;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-md);
+        color: var(--text-main);
+        padding: 0.45rem 0.75rem;
+        font-size: 0.9rem;
+    }
+
+    body.light-mode .tool-box-card input,
+    body.light-mode .tool-box-card select,
+    body.light-mode .tool-box-card textarea {
+        background: #ffffff;
+        border-color: #cbd5e1;
+        color: #0f172a;
+    }
+
+    .tool-box-card input:focus,
+    .tool-box-card select:focus,
+    .tool-box-card textarea:focus {
+        border-color: var(--uims-gold);
+        outline: none;
+    }
+
+    /* Pagination styling */
+    .catalog-pagination {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 1rem;
+        margin-top: 1.5rem;
+        font-size: 0.9rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="welcome-banner">
+    <div>
+        <h1 class="welcome-title">Library Dashboard</h1>
+        <p class="welcome-subtitle">
+            {% if is_librarian %}
+                Manage books, circulation, borrowers and library services.
+            {% else %}
+                Discover books and manage your library loans.
+            {% endif %}
+        </p>
+    </div>
+
+    {% if is_librarian %}
+        <a href="#catalog-management" class="btn-uims-gold">
+            <i class="fa-solid fa-sliders"></i>
+            <span>Manage catalogue</span>
+        </a>
+    {% endif %}
+</div>
+
+<!-- Real Dashboard Statistics -->
+<div class="dashboard-stats">
+    <div class="stat-box">
+        <div class="stat-box-label">TOTAL BOOK TITLES</div>
+        <div class="stat-box-value">{{ total_books }}</div>
+        <div class="stat-box-note">Active catalogue records</div>
+    </div>
+
+    <div class="stat-box">
+        <div class="stat-box-label">AVAILABLE COPIES</div>
+        <div class="stat-box-value">{{ available_copies }}</div>
+        <div class="stat-box-note">Ready for borrowing</div>
+    </div>
+
+    <div class="stat-box">
+        <div class="stat-box-label">
+            {% if is_librarian %}ACTIVE LOANS{% else %}MY ACTIVE LOANS{% endif %}
+        </div>
+        <div class="stat-box-value">{{ total_active_loans }}</div>
+        <div class="stat-box-note">Currently checked out</div>
+    </div>
+
+    <div class="stat-box">
+        <div class="stat-box-label">
+            {% if is_librarian %}OVERDUE LOANS{% else %}MY OVERDUE LOANS{% endif %}
+        </div>
+        <div class="stat-box-value">{{ overdue_loans }}</div>
+        <div class="stat-box-note">Require attention</div>
+    </div>
+</div>
+
+<!-- Book Catalogue Section -->
+<section class="uims-card" id="catalog">
+    <div class="card-gold-header">
+        <h2>
+            <i class="fa-solid fa-book"></i>
+            <span>Book Catalogue</span>
+        </h2>
+        <span class="badge-availability badge-available">Library collection</span>
+    </div>
+
+    <form method="get" class="catalog-search-bar" action="{% url 'library:index' %}">
+        <div class="catalog-search-field">
+            <label for="catalog-search">Search by title, author, ISBN or category</label>
+            <input
+                id="catalog-search"
+                name="q"
+                class="catalog-search-input"
+                value="{{ search_query }}"
+                placeholder="Enter a book title, author, or keyword..."
+            >
+        </div>
+        <button type="submit" class="btn-uims-gold">Search books</button>
+        {% if search_query %}
+            <a href="{% url 'library:index' %}" class="btn-uims-outline">Clear</a>
+        {% endif %}
+    </form>
+
+    <div class="book-cards-grid">
+        {% for book in books %}
+            <article class="book-item-card">
+                <div class="book-cover-placeholder">
+                    <i class="fa-solid fa-book-bookmark"></i>
+                </div>
+                <h3 class="book-item-title">
+                    <a href="{% url 'library:book_detail' book.pk %}">{{ book.title }}</a>
+                </h3>
+                <p class="book-item-meta"><strong>Author(s):</strong> {{ book.authors }}</p>
+                <p class="book-item-meta"><strong>Category:</strong> {{ book.category }}</p>
+                {% if book.isbn %}
+                    <p class="book-item-meta"><strong>ISBN:</strong> {{ book.isbn }}</p>
+                {% endif %}
+                {% if book.publisher %}
+                    <p class="book-item-meta"><strong>Publisher:</strong> {{ book.publisher }}</p>
+                {% endif %}
+
+                {% if book.available_copy_count > 0 %}
+                    <div class="badge-availability badge-available mt-auto">
+                        <i class="fa-solid fa-circle-check"></i>
+                        <span>{{ book.available_copy_count }} available</span>
+                    </div>
+                {% else %}
+                    <div class="badge-availability badge-unavailable mt-auto">
+                        <i class="fa-solid fa-circle-xmark"></i>
+                        <span>Currently unavailable</span>
+                    </div>
+                    {% if can_reserve and book.pk not in active_reservation_book_ids %}
+                        <form method="post" action="{% url 'library:reserve' book.pk %}" class="mt-2">
+                            {% csrf_token %}
+                            <button type="submit" class="btn-uims-gold w-100 btn-sm">
+                                Join reservation queue
+                            </button>
+                        </form>
+                    {% elif can_reserve %}
+                        <p class="stat-box-note mt-2 text-warning">You already have an active reservation.</p>
+                    {% endif %}
+                {% endif %}
+            </article>
+        {% empty %}
+            <div class="p-5 text-center w-100 col-span-full">
+                <h3 class="h5 text-muted">No books found</h3>
+                <p class="text-muted small">No catalogue entries match your search.</p>
+            </div>
+        {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    {% if books_page.has_other_pages %}
+        <nav class="catalog-pagination" aria-label="Book catalogue pages">
+            {% if books_page.has_previous %}
+                <a class="btn-uims-outline btn-sm" href="?q={{ search_query|urlencode }}&amp;page={{ books_page.previous_page_number }}">
+                    Previous
+                </a>
+            {% endif %}
+            <span>
+                Page {{ books_page.number }} of {{ books_page.paginator.num_pages }}
+            </span>
+            {% if books_page.has_next %}
+                <a class="btn-uims-outline btn-sm" href="?q={{ search_query|urlencode }}&amp;page={{ books_page.next_page_number }}">
+                    Next
+                </a>
+            {% endif %}
+        </nav>
+    {% endif %}
+</section>
+
+<!-- Reservation Queue / History Section -->
+<section class="uims-card" id="reservations">
+    <div class="card-gold-header">
+        <h2>
+            <i class="fa-solid fa-list-ol"></i>
+            <span>{% if is_librarian %}Reservation Queue{% else %}My Reservations{% endif %}</span>
+        </h2>
+        <span class="badge-availability badge-available">{{ reservations|length }} record(s)</span>
+    </div>
+
+    <div class="loans-responsive-grid">
+        {% for reservation in reservations %}
+            <article class="tool-box-card">
+                <h3>{{ reservation.book.title }}</h3>
+                <p><strong>Status:</strong> {{ reservation.get_status_display }}</p>
+                {% if is_librarian %}
+                    <p><strong>Borrower:</strong> {{ reservation.borrower }}</p>
+                {% endif %}
+                <p><strong>Requested:</strong> {{ reservation.created_at|date:"d M Y H:i" }}</p>
+
+                {% if reservation.status == "READY" %}
+                    <p class="text-success"><strong>Copy:</strong> {{ reservation.assigned_copy.barcode }}</p>
+                    <p class="text-warning"><strong>Collect by:</strong> {{ reservation.hold_expires_at|date:"d M Y H:i" }}</p>
+                {% elif reservation.status == "WAITING" %}
+                    <p class="text-muted small">Waiting for the next available copy in queue order.</p>
+                {% endif %}
+
+                {% if not is_librarian %}
+                    {% if reservation.status == "WAITING" or reservation.status == "READY" %}
+                        <form method="post" action="{% url 'library:cancel_reservation' reservation.pk %}" class="mt-3">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-outline-danger btn-sm w-100">
+                                Cancel reservation
+                            </button>
+                        </form>
+                    {% endif %}
+                {% endif %}
+            </article>
+        {% empty %}
+            <div class="p-4 text-center text-muted col-span-full">
+                {% if is_librarian %}
+                    <p class="m-0">There are no reservation records to review.</p>
+                {% else %}
+                    <p class="m-0">You have not made any book reservations.</p>
+                {% endif %}
+            </div>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- Current Library Loans Section -->
+<section class="uims-card" id="loans">
+    <div class="card-gold-header">
+        <h2>
+            <i class="fa-solid fa-clock-rotate-left"></i>
+            <span>{% if is_librarian %}Current Library Loans{% else %}My Current Loans{% endif %}</span>
+        </h2>
+        <span class="badge-availability badge-available">{{ total_active_loans }} active</span>
+    </div>
+
+    <div class="loans-responsive-grid">
+        {% for loan in loans %}
+            <article class="tool-box-card">
+                <h3>{{ loan.copy.book.title }}</h3>
+                {% if loan.overdue_days %}
+                    <span class="badge bg-danger mb-2">OVERDUE</span>
+                {% else %}
+                    <span class="badge bg-success mb-2">ACTIVE</span>
+                {% endif %}
+
+                <p><strong>Barcode:</strong> {{ loan.copy.barcode }}</p>
+                {% if is_librarian %}
+                    <p><strong>Borrower:</strong> {{ loan.borrower }}</p>
+                {% endif %}
+                <p><strong>Due date:</strong> {{ loan.due_date }}</p>
+                <p><strong>Renewals used:</strong> {{ loan.renewed_count }} / {{ policy.maximum_renewals }}</p>
+
+                {% if loan.overdue_days %}
+                    <p class="text-danger fw-bold m-0">Overdue: {{ loan.overdue_days }} day(s)</p>
+                    <p class="text-danger fw-bold">Estimated fine: KES {{ loan.estimated_overdue_fine }}</p>
+                {% endif %}
+
+                <div class="d-flex gap-2 mt-3">
+                    <form method="post" action="{% url 'library:renew' loan.pk %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn-uims-outline btn-sm">Renew loan</button>
+                    </form>
+                    {% if is_librarian %}
+                        <form method="post" action="{% url 'library:checkin' loan.pk %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-danger btn-sm">Record return</button>
+                        </form>
+                    {% endif %}
+                </div>
+            </article>
+        {% empty %}
+            <div class="p-4 text-center text-muted col-span-full">
+                <h3 class="h6">No active loans</h3>
+                <p class="small m-0">There are currently no books checked out.</p>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- Fines Section -->
+{% if fines %}
+    <section class="uims-card" id="fines">
+        <div class="card-gold-header">
+            <h2>
+                <i class="fa-solid fa-receipt"></i>
+                <span>Library Fines</span>
+            </h2>
+        </div>
+
+        {% for fine in fines %}
+            {% if fine.loan.fine_balance %}
+                <article class="tool-box-card mb-3 border-warning border-start border-3">
+                    <h3>{{ fine.loan.copy.book.title }}</h3>
+                    <p><strong>Fine assessed:</strong> KES {{ fine.amount_assessed }}</p>
+                    <p class="text-warning"><strong>Outstanding balance:</strong> KES {{ fine.loan.fine_balance }}</p>
+
+                    {% if is_librarian %}
+                        <form method="post" action="{% url 'library:fine_transaction' fine.pk %}" class="mt-3">
+                            {% csrf_token %}
+                            {{ fine_form.as_p }}
+                            <button type="submit" class="btn-uims-gold btn-sm">Record payment or waiver</button>
+                        </form>
+                    {% endif %}
+                </article>
+            {% endif %}
+        {% endfor %}
+    </section>
+{% endif %}
+
+<!-- Librarian Workspace Tools -->
+{% if is_librarian %}
+    <section class="uims-card" id="checkout">
+        <div class="card-gold-header">
+            <h2>
+                <i class="fa-solid fa-barcode"></i>
+                <span>Book Checkout</span>
+            </h2>
+        </div>
+        <p class="text-muted small">Register a new book loan for an eligible student or lecturer.</p>
+
+        <form method="post" action="{% url 'library:checkout' %}">
+            {% csrf_token %}
+            {{ checkout_form.as_p }}
+            <button type="submit" class="btn-uims-gold mt-2">Check out a copy</button>
+        </form>
+    </section>
+
+    <section class="uims-card" id="catalog-management">
+        <div class="card-gold-header">
+            <h2>
+                <i class="fa-solid fa-boxes-stacked"></i>
+                <span>Catalogue Management</span>
+            </h2>
+        </div>
+
+        <div class="management-tools-grid">
+            <article class="tool-box-card">
+                <h3>Add category</h3>
+                <p>Add a category that can be used to organize catalog books.</p>
+                <form method="post" action="{% url 'library:create_category' %}">
+                    {% csrf_token %}
+                    {{ category_form.as_p }}
+                    <button type="submit" class="btn-uims-gold btn-sm mt-2">Add category</button>
+                </form>
+            </article>
+
+            <article class="tool-box-card">
+                <h3>Add book</h3>
+                <p>Create a catalog record before registering its physical copies.</p>
+                <form method="post" action="{% url 'library:create_book' %}">
+                    {% csrf_token %}
+                    {{ book_form.as_p }}
+                    <button type="submit" class="btn-uims-gold btn-sm mt-2">Add book</button>
+                </form>
+            </article>
+
+            <article class="tool-box-card">
+                <h3>Add copy</h3>
+                <p>Register a physical copy with its unique barcode.</p>
+                <form method="post" action="{% url 'library:add_copy' %}">
+                    {% csrf_token %}
+                    {{ copy_form.as_p }}
+                    <button type="submit" class="btn-uims-gold btn-sm mt-2">Add copy</button>
+                </form>
+            </article>
+
+            <article class="tool-box-card">
+                <h3>Print copy labels</h3>
+                <p>Search registered copies and print Code 128 and QR labels.</p>
+                <p class="mt-3">
+                    <a class="btn-uims-gold btn-sm" href="{% url 'library:copy_labels' %}">
+                        <i class="fa-solid fa-print me-1"></i> Open copy labels
+                    </a>
+                </p>
+            </article>
+        </div>
+    </section>
+
+    <section class="uims-card" id="circulation-policy">
+        <div class="card-gold-header">
+            <h2>
+                <i class="fa-solid fa-gavel"></i>
+                <span>Circulation Policy</span>
+            </h2>
+        </div>
+        <p class="text-muted small">
+            Changes apply to future loans and policy calculations. Existing loan terms remain recorded on their loan records.
+        </p>
+
+        <form method="post" action="{% url 'library:update_policy' %}">
+            {% csrf_token %}
+            {{ policy_form.as_p }}
+            <button type="submit" class="btn-uims-gold mt-2">Save policy</button>
+        </form>
+    </section>
+{% endif %}
+
+{% endblock %}

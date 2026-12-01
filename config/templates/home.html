@@ -1,0 +1,1048 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UIMS | University Integrated Management System</title>
+
+ <style>
+
+  /* =================================
+   UIMS PORTAL CARD REDESIGN
+================================= */
+
+.portal-card {
+    position: relative;
+    background: #ffffff;
+    padding: 35px 30px;
+    border-radius: 16px;
+    border: 1px solid #e5ebf2;
+    border-top: 5px solid #1769aa;
+    box-shadow: 0 10px 30px rgba(16, 43, 80, 0.08);
+    transition: all 0.35s ease;
+    overflow: hidden;
+}
+
+.portal-card:nth-child(1) {
+    border-top-color: #1684e8;
+}
+
+.portal-card:nth-child(2) {
+    border-top-color: #16a36a;
+}
+
+.portal-card:nth-child(3) {
+    border-top-color: #8050d8;
+}
+
+.portal-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 20px 40px rgba(16, 43, 80, 0.16);
+}
+
+.portal-icon {
+    width: 65px;
+    height: 65px;
+    display: grid;
+    place-items: center;
+    border-radius: 16px;
+    font-size: 30px;
+    margin-bottom: 23px;
+    transition: transform 0.35s ease;
+}
+
+.portal-card:hover .portal-icon {
+    transform: scale(1.12) rotate(-5deg);
+}
+
+.portal-card:nth-child(1) .portal-icon {
+    background: #e5f2ff;
+    color: #1684e8;
+}
+
+.portal-card:nth-child(2) .portal-icon {
+    background: #e2f8ed;
+    color: #16a36a;
+}
+
+.portal-card:nth-child(3) .portal-icon {
+    background: #f0e8ff;
+    color: #8050d8;
+}
+
+.portal-card h3 {
+    color: #102b50;
+    font-size: 21px;
+    font-weight: 750;
+    margin-bottom: 13px;
+}
+
+.portal-card p {
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.8;
+    min-height: 75px;
+    margin-bottom: 23px;
+}
+
+.portal-link {
+    display: inline-block;
+    padding: 11px 19px;
+    background: #102b50;
+    color: #ffffff;
+    border-radius: 7px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: all 0.3s ease;
+}
+
+.portal-link:hover {
+    background: #d6ad45;
+    color: #102b50;
+    transform: translateY(-3px);
+}
+
+
+
+
+        :root {
+            --primary: #102b50;
+            --secondary: #1769aa;
+            --accent: #f0b429;
+            --light: #f4f7fb;
+            --dark: #172638;
+            --muted: #65758b;
+            --white: #ffffff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: var(--light);
+            color: var(--dark);
+            line-height: 1.6;
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        .navbar {
+    background: #0b1e35;
+    min-height: 82px;
+    padding: 0 7%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.18);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+       .brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    color: #ffffff;
+    text-decoration: none;
+}
+
+      .brand-logo {
+    width: 50px;
+    height: 50px;
+    background: #d6ad45;
+    color: #102b50;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    font-size: 23px;
+    font-weight: 900;
+    box-shadow: 0 3px 12px rgba(214,173,69,0.3);
+}
+
+        .brand h2 {
+            font-size: 19px;
+            line-height: 1.2;
+        }
+
+       .brand small {
+    color: #c5d2e2;
+    font-size: 11px;
+    letter-spacing: 0.5px;
+}
+
+       .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+}
+
+.nav-links a {
+    color: #e5edf7;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    transition: 0.3s ease;
+}
+
+.nav-links a:hover {
+    color: #d6ad45;
+}
+
+        .nav-links a:hover {
+            color: var(--secondary);
+        }
+
+      .login-btn {
+    background: #d6ad45;
+    color: #102b50 !important;
+    padding: 11px 25px;
+    border-radius: 7px;
+    font-weight: 800 !important;
+    transition: 0.3s ease;
+}
+
+.login-btn:hover {
+    background: #f0cc70;
+    transform: translateY(-2px);
+}
+
+        .hero {
+    background:
+        linear-gradient(
+            110deg,
+            rgba(5, 20, 40, 0.78),
+            rgba(10, 35, 65, 0.48)
+        ),
+        url("{% static 'images/campus.jpg' %}");
+
+    background-size: cover;
+    background-position: center center;
+    background-repeat: no-repeat;
+    background-attachment: scroll;
+
+    min-height: 600px;
+    display: flex;
+    align-items: center;
+
+    color: var(--white);
+    padding: 105px 7% 115px;
+}
+
+        .hero-content {
+            max-width: 760px;
+        }
+
+        .hero-label {
+            display: inline-block;
+            background: rgba(255,255,255,.13);
+            border: 1px solid rgba(255,255,255,.25);
+            padding: 8px 15px;
+            border-radius: 30px;
+            font-size: 12px;
+            letter-spacing: 1px;
+            margin-bottom: 23px;
+        }
+
+        .hero h1 {
+            font-size: clamp(36px, 5vw, 58px);
+            line-height: 1.13;
+            margin-bottom: 22px;
+        }
+
+        .hero h1 span {
+            color: var(--accent);
+        }
+
+        .hero p {
+            max-width: 650px;
+            color: #dbe7f5;
+            font-size: 17px;
+            margin-bottom: 32px;
+        }
+
+       .hero-actions {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+/* HERO ENTRANCE ANIMATIONS */
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(35px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fadeInLeft {
+    from {
+        opacity: 0;
+        transform: translateX(-40px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+.hero-content .hero-label {
+    animation: fadeInLeft 0.8s ease forwards;
+}
+
+.hero-content h1 {
+    opacity: 0;
+    animation: fadeInUp 0.9s ease 0.2s forwards;
+}
+
+.hero-content p {
+    opacity: 0;
+    animation: fadeInUp 0.9s ease 0.5s forwards;
+}
+
+.hero-content .hero-actions {
+    opacity: 0;
+    animation: fadeInUp 0.9s ease 0.8s forwards;
+}
+
+/* BUTTON HOVER EFFECTS */
+
+.hero-actions a {
+    transition: transform 0.3s ease,
+                box-shadow 0.3s ease;
+}
+
+.hero-actions a:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+}
+
+/* ACCESSIBILITY: REDUCED MOTION */
+
+@media (prefers-reduced-motion: reduce) {
+    .hero-content .hero-label,
+    .hero-content h1,
+    .hero-content p,
+    .hero-content .hero-actions {
+        animation: none;
+        opacity: 1;
+        transform: none;
+    }
+
+    .hero-actions a {
+        transition: none;
+    }
+}
+
+        .primary-btn,
+        .outline-btn {
+            padding: 14px 25px;
+            border-radius: 7px;
+            font-weight: 700;
+            display: inline-block;
+        }
+
+        .primary-btn {
+            background: var(--accent);
+            color: #172638;
+        }
+
+        .outline-btn {
+            border: 1px solid rgba(255,255,255,.7);
+            color: var(--white);
+        }
+
+        .section {
+            padding: 75px 7%;
+        }
+
+        .section-heading {
+            text-align: center;
+            max-width: 700px;
+            margin: 0 auto 42px;
+        }
+
+        .section-heading small {
+            color: var(--secondary);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 800;
+        }
+
+        .section-heading h2 {
+            color: var(--primary);
+            font-size: 32px;
+            margin: 10px 0;
+        }
+
+        .section-heading p {
+            color: var(--muted);
+        }
+
+        .portal-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+
+        .portal-card {
+            background: var(--white);
+            padding: 32px;
+            border-radius: 13px;
+            border: 1px solid #e5ebf2;
+            box-shadow: 0 8px 25px rgba(16,43,80,.05);
+            transition: .25s;
+        }
+
+        .portal-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 14px 30px rgba(16,43,80,.10);
+        }
+
+        .portal-icon {
+            width: 55px;
+            height: 55px;
+            display: grid;
+            place-items: center;
+            border-radius: 12px;
+            background: #eaf2fc;
+            color: var(--secondary);
+            font-size: 25px;
+            margin-bottom: 20px;
+        }
+
+        .portal-card h3 {
+            color: var(--primary);
+            margin-bottom: 10px;
+            font-size: 20px;
+        }
+
+        .portal-card p {
+            color: var(--muted);
+            font-size: 14px;
+            min-height: 68px;
+            margin-bottom: 20px;
+        }
+
+        .portal-link {
+            color: var(--secondary);
+            font-weight: 800;
+            font-size: 14px;
+        }
+
+        .features {
+            background: #eaf0f7;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+        }
+
+        .feature {
+            background: var(--white);
+            padding: 25px 20px;
+            border-radius: 10px;
+        }
+
+        .feature h3 {
+            color: var(--primary);
+            font-size: 16px;
+            margin-bottom: 8px;
+        }
+
+        .feature p {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .cta {
+            margin: 70px 7%;
+            padding: 55px 30px;
+            text-align: center;
+            background: var(--primary);
+            color: var(--white);
+            border-radius: 15px;
+        }
+
+        .cta h2 {
+            font-size: 30px;
+            margin-bottom: 12px;
+        }
+
+        .cta p {
+            color: #d4dfed;
+            margin-bottom: 24px;
+        }
+
+        footer {
+            background: #0b1e35;
+            color: #c6d2e1;
+            padding: 30px 7%;
+            text-align: center;
+            font-size: 13px;
+        }
+
+        @media (max-width: 900px) {
+            .portal-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .feature-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 650px) {
+            .navbar {
+                padding: 15px 5%;
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .nav-links {
+                gap: 15px;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .hero {
+                padding: 75px 6%;
+            }
+
+            .portal-grid,
+            .feature-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .section {
+                padding: 55px 6%;
+            }
+
+            .cta {
+                margin: 45px 5%;
+            }
+        }
+
+/* =====================================
+   CORE CAPABILITIES - PREMIUM DESIGN
+===================================== */
+
+.features {
+    background: linear-gradient(135deg, #edf2f8, #f8fafc);
+}
+
+.features .section-heading {
+    margin-bottom: 55px;
+}
+
+.features .section-heading small {
+    display: inline-block;
+    background: rgba(214, 173, 69, 0.15);
+    color: #a47b19;
+    padding: 8px 16px;
+    border-radius: 30px;
+    font-size: 12px;
+}
+
+.features .section-heading h2 {
+    font-size: clamp(28px, 4vw, 40px);
+    font-weight: 800;
+    margin-top: 16px;
+}
+
+.features .section-heading p {
+    font-size: 15px;
+    line-height: 1.8;
+}
+
+.feature-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 22px;
+}
+
+.feature {
+    position: relative;
+    background: #ffffff;
+    padding: 30px 24px;
+    border: 1px solid #e3eaf2;
+    border-radius: 16px;
+    min-height: 190px;
+    box-shadow: 0 5px 18px rgba(15, 35, 60, 0.04);
+    transition: transform 0.3s ease,
+                box-shadow 0.3s ease,
+                border-color 0.3s ease;
+    overflow: hidden;
+}
+
+.feature::before {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    margin-bottom: 22px;
+    border-radius: 13px;
+    background: #edf3fb;
+    font-size: 25px;
+}
+
+.feature:nth-child(1)::before { content: "🏛️"; }
+.feature:nth-child(2)::before { content: "🎓"; }
+.feature:nth-child(3)::before { content: "📝"; }
+.feature:nth-child(4)::before { content: "📋"; }
+.feature:nth-child(5)::before { content: "📊"; }
+.feature:nth-child(6)::before { content: "💳"; }
+.feature:nth-child(7)::before { content: "📚"; }
+.feature:nth-child(8)::before { content: "📈"; }
+
+.feature h3 {
+    font-size: 16px;
+    font-weight: 750;
+    margin-bottom: 12px;
+    color: #102944;
+}
+
+.feature p {
+    font-size: 13px;
+    line-height: 1.8;
+    color: #64748b;
+}
+
+.feature:hover {
+    transform: translateY(-8px);
+    border-color: #d6ad45;
+    box-shadow: 0 15px 35px rgba(15, 35, 60, 0.11);
+}
+
+@media (max-width: 1000px) {
+    .feature-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 550px) {
+    .feature-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .feature {
+        min-height: auto;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .feature {
+        transition: none;
+    }
+
+    .feature:hover {
+        transform: none;
+    }
+}
+
+/* =====================================
+   CORE CAPABILITIES - PREMIUM DESIGN
+===================================== */
+
+.features {
+    background: linear-gradient(135deg, #edf2f8, #f8fafc);
+}
+
+.features .section-heading {
+    margin-bottom: 55px;
+}
+
+.features .section-heading small {
+    display: inline-block;
+    background: rgba(214, 173, 69, 0.15);
+    color: #a47b19;
+    padding: 8px 16px;
+    border-radius: 30px;
+    font-size: 12px;
+}
+
+.features .section-heading h2 {
+    font-size: clamp(28px, 4vw, 40px);
+    font-weight: 800;
+    margin-top: 16px;
+}
+
+.features .section-heading p {
+    font-size: 15px;
+    line-height: 1.8;
+}
+
+.feature-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 22px;
+}
+
+.feature {
+    position: relative;
+    background: #ffffff;
+    padding: 30px 24px;
+    border: 1px solid #e3eaf2;
+    border-radius: 16px;
+    min-height: 190px;
+    box-shadow: 0 5px 18px rgba(15, 35, 60, 0.04);
+    transition: transform 0.3s ease,
+                box-shadow 0.3s ease,
+                border-color 0.3s ease;
+    overflow: hidden;
+}
+
+.feature::before {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    margin-bottom: 22px;
+    border-radius: 13px;
+    background: #edf3fb;
+    font-size: 25px;
+}
+
+.feature:nth-child(1)::before { content: "🏛️"; }
+.feature:nth-child(2)::before { content: "🎓"; }
+.feature:nth-child(3)::before { content: "📝"; }
+.feature:nth-child(4)::before { content: "📋"; }
+.feature:nth-child(5)::before { content: "📊"; }
+.feature:nth-child(6)::before { content: "💳"; }
+.feature:nth-child(7)::before { content: "📚"; }
+.feature:nth-child(8)::before { content: "📈"; }
+
+.feature h3 {
+    font-size: 16px;
+    font-weight: 750;
+    margin-bottom: 12px;
+    color: #102944;
+}
+
+.feature p {
+    font-size: 13px;
+    line-height: 1.8;
+    color: #64748b;
+}
+
+.feature:hover {
+    transform: translateY(-8px);
+    border-color: #d6ad45;
+    box-shadow: 0 15px 35px rgba(15, 35, 60, 0.11);
+}
+
+@media (max-width: 1000px) {
+    .feature-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 550px) {
+    .feature-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .feature {
+        min-height: auto;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .feature {
+        transition: none;
+    }
+
+    .feature:hover {
+        transform: none;
+    }
+}
+
+/* =====================================
+   PREMIUM CTA SECTION
+===================================== */
+
+.cta {
+    position: relative;
+    margin: 85px 7%;
+    padding: 75px 30px;
+    text-align: center;
+    color: #ffffff;
+    background:
+        radial-gradient(
+            circle at top right,
+            rgba(214, 173, 69, 0.22),
+            transparent 38%
+        ),
+        linear-gradient(125deg, #0b1e35, #173b60);
+    border: 1px solid rgba(214, 173, 69, 0.25);
+    border-radius: 22px;
+    box-shadow: 0 20px 45px rgba(11, 30, 53, 0.16);
+    overflow: hidden;
+}
+
+.cta h2 {
+    font-size: clamp(26px, 4vw, 38px);
+    font-weight: 800;
+    margin-bottom: 16px;
+    color: #ffffff;
+}
+
+.cta p {
+    max-width: 650px;
+    margin: 0 auto 28px;
+    color: #d4dfed;
+    font-size: 15px;
+    line-height: 1.8;
+}
+
+.cta .primary-btn {
+    display: inline-block;
+    background: #d6ad45;
+    color: #102944;
+    padding: 14px 30px;
+    border-radius: 8px;
+    font-weight: 800;
+    text-decoration: none;
+    transition: all 0.3s ease;
+}
+
+.cta .primary-btn:hover {
+    background: #f0ca69;
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(214, 173, 69, 0.25);
+}
+
+/* =====================================
+   PREMIUM FOOTER
+===================================== */
+
+footer {
+    background: #08182b;
+    color: #c6d2e1;
+    padding: 38px 7%;
+    text-align: center;
+    font-size: 13px;
+    border-top: 3px solid #d6ad45;
+}
+
+footer p {
+    margin: 8px 0;
+    line-height: 1.8;
+}
+
+footer p:first-child {
+    color: #ffffff;
+    font-weight: 600;
+}
+
+footer p:last-child {
+    color: #91a3b8;
+    font-size: 12px;
+}
+
+/* MOBILE CTA ADJUSTMENTS */
+
+@media (max-width: 650px) {
+    .cta {
+        margin: 45px 5%;
+        padding: 50px 20px;
+        border-radius: 16px;
+    }
+}
+
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <div class="brand">
+            <div class="brand-logo">U</div>
+            <div>
+                <h2>UIMS</h2>
+                <small>University Management System</small>
+            </div>
+        </div>
+
+        <div class="nav-links">
+            <a href="#home">Home</a>
+            <a href="#portals">Portals</a>
+            <a href="#features">Features</a>
+            <a href="/accounts/login/" class="login-btn">Sign In</a>
+        </div>
+    </nav>
+
+    <section class="hero" id="home">
+        <div class="hero-content">
+            <div class="hero-label">SMART UNIVERSITY MANAGEMENT</div>
+
+            <h1>
+                Managing University
+                Operations Through
+                <span>Technology.</span>
+            </h1>
+
+            <p>
+                Welcome to the University Integrated Management System.
+                A centralized digital platform designed to connect students,
+                lecturers and university administrators through efficient,
+                secure and reliable academic management.
+            </p>
+
+            <div class="hero-actions">
+                <a href="/accounts/login/" class="primary-btn">
+                    Access Your Account →
+                </a>
+
+                <a href="#portals" class="outline-btn">
+                    Explore Portals
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="portals">
+        <div class="section-heading">
+            <small>System Access</small>
+            <h2>Choose Your Portal</h2>
+            <p>
+                Access university services through the appropriate
+                portal using your authorized account.
+            </p>
+        </div>
+
+        <div class="portal-grid">
+
+            <div class="portal-card">
+                <div class="portal-icon">🎓</div>
+                <h3>Student Portal</h3>
+                <p>
+                    Access academic information, course registration,
+                    attendance records and student services.
+                </p>
+                <a href="/accounts/login/" class="portal-link">
+                    Student Sign In →
+                </a>
+            </div>
+
+            <div class="portal-card">
+                <div class="portal-icon">👨‍🏫</div>
+                <h3>Lecturer Portal</h3>
+                <p>
+                    Manage assigned courses, view class lists,
+                    record attendance and support academic activities.
+                </p>
+                <a href="/accounts/login/" class="portal-link">
+                    Lecturer Sign In →
+                </a>
+            </div>
+
+            <div class="portal-card">
+                <div class="portal-icon">🏛️</div>
+                <h3>Administration Portal</h3>
+                <p>
+                    Manage university records, users, academic
+                    departments and institutional operations.
+                </p>
+                <a href="/accounts/login/" class="portal-link">
+                    Administrator Sign In →
+                </a>
+            </div>
+
+        </div>
+    </section>
+
+    <section class="section features" id="features">
+        <div class="section-heading">
+            <small>Core Capabilities</small>
+            <h2>One Integrated Platform</h2>
+            <p>
+                A connected environment for managing essential
+                university operations.
+            </p>
+        </div>
+
+        <div class="feature-grid">
+
+            <div class="feature">
+                <h3>Academic Management</h3>
+                <p>Faculties, departments, programmes and courses.</p>
+            </div>
+
+            <div class="feature">
+                <h3>Student Information</h3>
+                <p>Student profiles, admission and academic records.</p>
+            </div>
+
+            <div class="feature">
+                <h3>Course Registration</h3>
+                <p>Course selection, registration and tracking.</p>
+            </div>
+
+            <div class="feature">
+                <h3>Attendance Management</h3>
+                <p>Digital attendance sessions and class registers.</p>
+            </div>
+
+            <div class="feature">
+                <h3>Examinations</h3>
+                <p>Assessment management, marks and results.</p>
+            </div>
+
+            <div class="feature">
+                <h3>Financial Management</h3>
+                <p>Student fee records and payment tracking.</p>
+            </div>
+
+            <div class="feature">
+                <h3>Library Management</h3>
+                <p>Library resources, borrowing and returns.</p>
+            </div>
+
+            <div class="feature">
+                <h3>Reports and Analytics</h3>
+                <p>Institutional information and performance reports.</p>
+            </div>
+
+        </div>
+    </section>
+
+    <section class="cta">
+        <h2>Everything Connected. One University.</h2>
+        <p>
+            Sign in securely to access the services available
+            to your university role.
+        </p>
+
+        <a href="/accounts/login/" class="primary-btn">
+            Sign In to UIMS →
+        </a>
+    </section>
+
+    <footer>
+        <p>
+            © 2026 University Integrated Management System.
+            All Rights Reserved.
+        </p>
+        <p>Powered by Digital Innovation and Technology.</p>
+    </footer>
+
+</body>
+</html>

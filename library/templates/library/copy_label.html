@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Copy Label {{ copy.barcode }} | UIMS Library</title>
+    <style>
+        :root {
+            --navy: #14243b;
+            --blue: #174ea6;
+            --background: #f4f7fb;
+            --surface: #fff;
+            --text: #243247;
+            --muted: #718096;
+            --border: #cbd5e1;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            background: var(--background);
+            color: var(--text);
+            font-family: Inter, "Segoe UI", Arial, sans-serif;
+        }
+        header {
+            padding: 1rem 4%;
+            background: var(--navy);
+            color: white;
+        }
+        header a { color: white; }
+        main { width: min(760px, 94%); margin: 2rem auto; }
+        .actions { display: flex; gap: .75rem; margin-bottom: 1rem; }
+        .actions a, .actions button {
+            padding: .65rem .9rem;
+            border: 0;
+            border-radius: 7px;
+            background: var(--blue);
+            color: white;
+            font: inherit;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        .label {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 150px;
+            align-items: center;
+            gap: 1rem;
+            padding: 1.25rem;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: var(--surface);
+        }
+        h1 { margin: 0 0 .4rem; color: var(--navy); font-size: 1.35rem; }
+        .authors { color: var(--muted); }
+        .barcode { display: block; width: 100%; height: auto; margin: 1rem 0 .5rem; }
+        .barcode-value { font-family: Consolas, monospace; font-weight: 700; }
+        .qr { width: 100%; max-width: 150px; height: auto; }
+        .footnote { margin-top: .75rem; color: var(--muted); font-size: .8rem; }
+        @media (max-width: 520px) {
+            .label { grid-template-columns: 1fr 90px; gap: .5rem; padding: .8rem; }
+            .qr { max-width: 90px; }
+        }
+        @media print {
+            @page { size: 90mm 55mm; margin: 3mm; }
+            body, main { width: auto; margin: 0; background: white; }
+            header, .actions, .footnote { display: none !important; }
+            .label {
+                width: 84mm;
+                height: 49mm;
+                grid-template-columns: 1fr 22mm;
+                gap: 2mm;
+                padding: 2mm;
+                border: 0;
+                border-radius: 0;
+            }
+            h1 { font-size: 11pt; }
+            .authors, .barcode-value { font-size: 8pt; }
+            .barcode { max-height: 17mm; margin: 2mm 0 1mm; }
+            .qr { width: 21mm; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <a href="{% url 'library:copy_labels' %}">Back to copy labels</a>
+    </header>
+    <main>
+        <div class="actions">
+            <button type="button" onclick="window.print()">Print label</button>
+            <a href="{% url 'library:copy_labels' %}">Back to list</a>
+        </div>
+        <article class="label" aria-label="Library book copy label">
+            <div>
+                <h1>{{ copy.book.title }}</h1>
+                <div class="authors">{{ copy.book.authors }}</div>
+                {% if copy.book.isbn %}
+                    <div>ISBN {{ copy.book.isbn }}</div>
+                {% endif %}
+                <img class="barcode" src="{{ barcode_data_uri }}" alt="Code 128 barcode for copy {{ copy.barcode }}">
+                <div class="barcode-value">{{ copy.barcode }}</div>
+            </div>
+            <img class="qr" src="{{ qr_data_uri }}" alt="QR code for copy {{ copy.barcode }}">
+        </article>
+        <p class="footnote">The QR payload is an internal copy identifier, not a login link. Use the barcode value in the UIMS checkout and return workflows.</p>
+    </main>
+</body>
+</html>

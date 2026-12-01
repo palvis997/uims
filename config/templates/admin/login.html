@@ -1,0 +1,316 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block title %}{% if form.errors %}{% translate "Error:" %} {% endif %}Administrator Login | UIMS{% endblock %}
+
+{% block extrastyle %}
+{{ block.super }}
+<style>
+    /* Full Page Background with login.jpg */
+    body.login {
+        margin: 0;
+        padding: 0;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background:
+            linear-gradient(
+                135deg,
+                rgba(11, 19, 41, 0.88),
+                rgba(19, 29, 59, 0.78),
+                rgba(5, 10, 20, 0.92)
+            ),
+            url("{% static 'images/login.jpg' %}");
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        background-attachment: fixed;
+        color: #f8fafc;
+    }
+
+    #container {
+        width: 100%;
+        max-width: 460px;
+        background: transparent !important;
+        border: none !important;
+        padding: 20px;
+        margin: 0 auto;
+        box-shadow: none !important;
+    }
+
+    #header {
+        display: none !important;
+    }
+
+    .admin-login-header {
+        text-align: center;
+        margin-bottom: 24px;
+    }
+
+    .admin-brand-icon {
+        width: 64px;
+        height: 64px;
+        margin: 0 auto 14px;
+        border-radius: 16px;
+        background: rgba(212, 175, 55, 0.15);
+        border: 1px solid rgba(212, 175, 55, 0.4);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 32px;
+        color: #d4af37;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    }
+
+    .admin-brand-title {
+        font-size: 26px;
+        font-weight: 800;
+        letter-spacing: -0.5px;
+        color: #ffffff;
+        margin-bottom: 6px;
+    }
+
+    .admin-brand-subtitle {
+        font-size: 13px;
+        color: #94a3b8;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+        font-weight: 600;
+    }
+
+    .admin-login-card {
+        background: rgba(15, 23, 42, 0.88);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        border-radius: 16px;
+        padding: 34px 32px;
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(212, 175, 55, 0.2);
+    }
+
+    .admin-card-title {
+        font-size: 20px;
+        font-weight: 700;
+        color: #ffffff;
+        margin-bottom: 6px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .admin-card-desc {
+        font-size: 13px;
+        color: #94a3b8;
+        margin-bottom: 22px;
+    }
+
+    #content-main {
+        float: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    .errornote {
+        background: rgba(239, 68, 68, 0.18) !important;
+        border: 1px solid rgba(239, 68, 68, 0.5) !important;
+        border-radius: 8px !important;
+        color: #fca5a5 !important;
+        padding: 12px 14px !important;
+        font-size: 13px !important;
+        margin-bottom: 18px !important;
+        font-weight: 500;
+    }
+
+    .form-row {
+        margin-bottom: 18px;
+        padding: 0 !important;
+        border: none !important;
+    }
+
+    .form-row label {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        color: #cbd5e1;
+        margin-bottom: 6px;
+    }
+
+    .form-row input[type="text"],
+    .form-row input[type="password"] {
+        width: 100% !important;
+        box-sizing: border-box;
+        padding: 12px 14px;
+        background: rgba(30, 41, 59, 0.8) !important;
+        border: 1px solid rgba(255, 255, 255, 0.18) !important;
+        border-radius: 8px;
+        color: #ffffff !important;
+        font-size: 14px;
+        font-family: inherit;
+        transition: all 0.2s ease;
+    }
+
+    .form-row input[type="text"]:focus,
+    .form-row input[type="password"]:focus {
+        outline: none;
+        border-color: #d4af37 !important;
+        box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.25) !important;
+        background: rgba(30, 41, 59, 0.95) !important;
+    }
+
+    .submit-row {
+        margin-top: 24px;
+        padding: 0 !important;
+        background: transparent !important;
+        border: none !important;
+    }
+
+    .submit-row input[type="submit"] {
+        width: 100%;
+        padding: 13px;
+        border-radius: 8px;
+        background: linear-gradient(135deg, #d4af37, #b8972e) !important;
+        color: #0b1329 !important;
+        font-weight: 700 !important;
+        font-size: 15px !important;
+        letter-spacing: 0.3px;
+        border: none !important;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        box-shadow: 0 4px 14px rgba(212, 175, 55, 0.3);
+    }
+
+    .submit-row input[type="submit"]:hover {
+        background: linear-gradient(135deg, #e5c158, #c9a738) !important;
+        transform: translateY(-1px);
+        box-shadow: 0 6px 20px rgba(212, 175, 55, 0.4);
+    }
+
+    .admin-login-footer {
+        margin-top: 24px;
+        text-align: center;
+        font-size: 12px;
+        color: #94a3b8;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .admin-login-footer a {
+        color: #d4af37;
+        text-decoration: none;
+        font-weight: 600;
+        transition: color 0.2s ease;
+    }
+
+    .admin-login-footer a:hover {
+        color: #f6e082;
+        text-decoration: underline;
+    }
+
+    .security-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        font-size: 11px;
+        color: #cbd5e1;
+        background: rgba(255, 255, 255, 0.06);
+        padding: 6px 12px;
+        border-radius: 20px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        margin-top: 16px;
+    }
+</style>
+{% endblock %}
+
+{% block bodyclass %}{{ block.super }} login{% endblock %}
+{% block usertools %}{% endblock %}
+{% block nav-global %}{% endblock %}
+{% block nav-sidebar %}{% endblock %}
+{% block content_title %}{% endblock %}
+{% block nav-breadcrumbs %}{% endblock %}
+
+{% block content %}
+<div class="admin-login-header">
+    <div class="admin-brand-icon">🏛️</div>
+    <h1 class="admin-brand-title">UIMS Administration</h1>
+    <p class="admin-brand-subtitle">Executive Staff & Governance Portal</p>
+</div>
+
+<div class="admin-login-card">
+    <div class="admin-card-title">
+        <span>🔐 Staff Authentication</span>
+    </div>
+    <p class="admin-card-desc">Enter authorized university administrative credentials.</p>
+
+    {% if form.errors and not form.non_field_errors %}
+    <p class="errornote">
+        {% blocktranslate count counter=form.errors.items|length %}Please correct the error below.{% plural %}Please correct the errors below.{% endblocktranslate %}
+    </p>
+    {% endif %}
+
+    {% if form.non_field_errors %}
+    {% for error in form.non_field_errors %}
+    <p class="errornote">
+        {{ error }}
+    </p>
+    {% endfor %}
+    {% endif %}
+
+    <div id="content-main">
+        {% if user.is_authenticated %}
+        <p class="errornote">
+            {% blocktranslate trimmed %}
+                You are authenticated as {{ username }}, but are not authorized to
+                access this page. Would you like to login to a different account?
+            {% endblocktranslate %}
+        </p>
+        {% endif %}
+
+        <form action="{{ app_path }}" method="post" id="login-form">
+            {% csrf_token %}
+            <div class="form-row">
+                {{ form.username.errors }}
+                <label for="id_username">Administrative Username</label>
+                {{ form.username }}
+            </div>
+            <div class="form-row">
+                {{ form.password.errors }}
+                <label for="id_password">Password</label>
+                {{ form.password }}
+                <input type="hidden" name="next" value="{{ next }}">
+            </div>
+
+            {% url 'admin_password_reset' as password_reset_url %}
+            {% if password_reset_url %}
+            <div class="password-reset-link" style="margin-top: 6px; text-align: right; font-size: 12px;">
+                <a href="{{ password_reset_url }}" style="color: #94a3b8; text-decoration: none;">{% translate 'Forgotten your login credentials?' %}</a>
+            </div>
+            {% endif %}
+
+            <div class="submit-row">
+                <input type="submit" value="{% translate 'Authenticate & Access Console' %}">
+            </div>
+        </form>
+
+        <div style="text-align: center;">
+            <div class="security-badge">
+                <span>🛡️</span>
+                <span>Restricted Access: System operations are monitored & audited</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="admin-login-footer">
+    <div>
+        <a href="{% url 'home' %}">&larr; Return to University Portal</a>
+        <span style="margin: 0 8px; color: #64748b;">·</span>
+        <a href="{% url 'login' %}">Student & Public Login</a>
+    </div>
+    <div>University Integrated Management System &copy; {% now "Y" %}</div>
+</div>
+{% endblock %}

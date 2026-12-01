@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ assignment.course.code }} final results</title>
+    <style>
+        body {
+            color: #202b3c;
+            font-family: system-ui, sans-serif;
+            line-height: 1.5;
+            margin: 2rem auto;
+            max-width: 70rem;
+            padding: 0 1rem;
+        }
+        table {
+            border-collapse: collapse;
+            margin: 1rem 0 2rem;
+            width: 100%;
+        }
+        th, td {
+            border-bottom: 1px solid #d5dbe3;
+            padding: 0.65rem;
+            text-align: left;
+        }
+        th {
+            background: #f2f5f8;
+        }
+        .message {
+            border-left: 4px solid #3569a8;
+            margin: 0.5rem 0;
+            padding: 0.5rem 1rem;
+        }
+        button {
+            background: #194f90;
+            border: 0;
+            border-radius: 0.2rem;
+            color: white;
+            cursor: pointer;
+            padding: 0.65rem 1rem;
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>Final course results</h1>
+        <p>
+            {{ assignment.course.code }} - {{ assignment.course.title }} |
+            {{ assignment.academic_semester.academic_year }} ·
+            {{ assignment.academic_semester.get_semester_display }}
+        </p>
+
+        {% for message in messages %}
+            <p class="message" role="status">{{ message }}</p>
+        {% endfor %}
+
+        {% if can_calculate %}
+            <form method="post" action="{% url 'academics:calculate_course_results' assignment.pk %}">
+                {% csrf_token %}
+                <button type="submit">Calculate final results</button>
+            </form>
+        {% endif %}
+
+        {% if can_publish and results %}
+            <form method="post" action="{% url 'academics:publish_course_results' assignment.pk %}">
+                {% csrf_token %}
+                <button type="submit">Publish final results to students</button>
+            </form>
+        {% endif %}
+
+        {% if results %}
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">Admission number</th>
+                        <th scope="col">Student</th>
+                        <th scope="col">Percentage</th>
+                        <th scope="col">Grade</th>
+                        <th scope="col">Grade points</th>
+                        <th scope="col">Credits</th>
+                        <th scope="col">Publication</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for result in results %}
+                        <tr>
+                            <td>{{ result.course_registration.student.admission_number }}</td>
+                            <td>
+                                {{ result.course_registration.student.first_name }}
+                                {{ result.course_registration.student.last_name }}
+                            </td>
+                            <td>{{ result.final_percentage }}%</td>
+                            <td>{{ result.letter_grade }}</td>
+                            <td>{{ result.grade_points }}</td>
+                            <td>{{ result.credit_hours }}</td>
+                            <td>
+                                {% if result.is_published %}
+                                    Published
+                                {% else %}
+                                    Pending
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p>No final course results have been calculated yet.</p>
+        {% endif %}
+    </main>
+</body>
+</html>

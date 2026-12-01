@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admission Successful | UIMS</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px;
+            background: #f1f5f9;
+            font-family: Arial, sans-serif;
+            color: #1e293b;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: 60px auto;
+            padding: 35px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        h1 {
+            color: #15803d;
+        }
+
+        .details {
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 8px;
+            line-height: 1.9;
+        }
+
+        .credentials {
+            margin-top: 20px;
+            padding: 20px;
+            background: #eff6ff;
+            border-left: 4px solid #2563eb;
+            overflow-wrap: anywhere;
+        }
+
+        .warning {
+            color: #b45309;
+            font-size: 14px;
+        }
+
+        a {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 12px 20px;
+            background: #123b67;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Student Admission Successful!</h1>
+
+    <p>The student has been successfully registered in UIMS.</p>
+
+    <div class="details">
+        <strong>Admission Number:</strong>
+        {{ student.admission_number }}<br>
+
+        <strong>Student Name:</strong>
+        {{ student.first_name }}
+        {{ student.middle_name }}
+        {{ student.last_name }}<br>
+
+        <strong>Programme:</strong>
+        {{ student.programme.name }}<br>
+
+        <strong>Admission Year:</strong>
+        {{ student.admission_year }}<br>
+
+        <strong>Status:</strong>
+        {{ student.get_status_display }}
+    </div>
+
+    <div class="credentials">
+        <h3>Student Login Credentials</h3>
+
+        <p><strong>Username:</strong> {{ username }}</p>
+
+        <p><strong>Temporary Password:</strong>
+            {{ temporary_password }}
+        </p>
+
+        <p class="warning">
+            Share these credentials securely with the student.
+            Do not leave this page visible to unauthorized people.
+            The student should change the temporary password after signing in.
+        </p>
+    </div>
+
+    <a href="{% url 'students:admission' %}">
+        Register Another Student
+    </a>
+
+</div>
+
+</body>
+</html>

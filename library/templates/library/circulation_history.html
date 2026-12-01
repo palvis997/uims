@@ -1,0 +1,279 @@
+{% extends "library/base.html" %}
+
+{% block title %}{% if is_librarian %}Circulation History{% else %}My Borrowing History{% endif %} | UIMS Library{% endblock %}
+
+{% block extra_head %}
+<style>
+    .filter-card {
+        background: var(--surface-card);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-lg);
+        padding: 1.25rem;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: flex-end;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+
+    .filter-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+        flex: 1;
+        min-width: 220px;
+    }
+
+    .filter-group label {
+        font-size: 0.82rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--uims-gold);
+    }
+
+    .filter-input,
+    .filter-select {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-md);
+        color: var(--text-main);
+        padding: 0.55rem 0.85rem;
+        font-size: 0.9rem;
+    }
+
+    body.light-mode .filter-input,
+    body.light-mode .filter-select {
+        background: #ffffff;
+        border-color: #cbd5e1;
+        color: #0f172a;
+    }
+
+    .filter-input:focus,
+    .filter-select:focus {
+        border-color: var(--uims-gold);
+        outline: none;
+    }
+
+    .table-container-card {
+        background: var(--surface-card);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+    }
+
+    .uims-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 0;
+        color: var(--text-main);
+    }
+
+    .uims-table th {
+        background: rgba(11, 19, 41, 0.95);
+        color: var(--uims-gold);
+        font-size: 0.8rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        padding: 0.9rem 1rem;
+        border-bottom: 1px solid var(--border-color);
+        text-align: left;
+    }
+
+    body.light-mode .uims-table th {
+        background: #f1f5f9;
+        color: #0b1329;
+        border-bottom: 1px solid #cbd5e1;
+    }
+
+    .uims-table td {
+        padding: 0.85rem 1rem;
+        border-bottom: 1px solid var(--border-subtle);
+        vertical-align: middle;
+        font-size: 0.9rem;
+    }
+
+    .uims-table tr:hover {
+        background: rgba(255, 255, 255, 0.02);
+    }
+
+    body.light-mode .uims-table tr:hover {
+        background: #f8fafc;
+    }
+
+    .history-pagination {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 1rem;
+        margin-top: 1.5rem;
+        font-size: 0.9rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div>
+            <h1 class="h2 fw-bold text-main m-0">{% if is_librarian %}Circulation history{% else %}My borrowing history{% endif %}</h1>
+            <p class="text-muted mt-1 mb-0">
+                {% if is_librarian %}
+                    Search and review library loans. Returns are recorded through the audited circulation workflow.
+                {% else %}
+                    This list contains only your own borrowing records.
+                {% endif %}
+            </p>
+        </div>
+        <div>
+            <a href="{% url 'library:index' %}" class="btn-uims-outline btn-sm">
+                <i class="fa-solid fa-arrow-left me-1"></i> Back to catalogue
+            </a>
+        </div>
+    </div>
+</div>
+
+<form class="filter-card" method="get">
+    <div class="filter-group">
+        <label for="loan-search">
+            {% if is_librarian %}Search loans{% else %}Search your loans{% endif %}
+        </label>
+        <input
+            id="loan-search"
+            name="q"
+            class="filter-input"
+            value="{{ search_query }}"
+            placeholder="{% if is_librarian %}Title, barcode, or borrower{% else %}Title or barcode{% endif %}"
+        >
+    </div>
+
+    <div class="filter-group" style="max-width: 220px;">
+        <label for="loan-status">Status</label>
+        <select id="loan-status" name="status" class="filter-select">
+            <option value="all"{% if status_filter == "all" %} selected{% endif %}>All history</option>
+            <option value="active"{% if status_filter == "active" %} selected{% endif %}>Active</option>
+            <option value="overdue"{% if status_filter == "overdue" %} selected{% endif %}>Overdue</option>
+            <option value="returned"{% if status_filter == "returned" %} selected{% endif %}>Returned</option>
+        </select>
+    </div>
+
+    <div class="d-flex gap-2">
+        <button type="submit" class="btn-uims-gold">
+            <i class="fa-solid fa-filter me-1"></i> Apply filters
+        </button>
+        {% if search_query or status_filter != "all" %}
+            <a href="{% url 'library:circulation_history' %}" class="btn-uims-outline">
+                Clear
+            </a>
+        {% endif %}
+    </div>
+</form>
+
+{% if loans_page.object_list %}
+    <div class="table-container-card">
+        <div class="table-responsive">
+            <table class="uims-table">
+                <thead>
+                    <tr>
+                        <th>Book / copy</th>
+                        {% if is_librarian %}<th>Borrower</th>{% endif %}
+                        <th>Checked out</th>
+                        <th>Due</th>
+                        <th>Returned</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for loan in loans_page.object_list %}
+                        <tr>
+                            <td>
+                                <div class="fw-bold">{{ loan.copy.book.title }}</div>
+                                <div class="small text-muted">Barcode: <code>{{ loan.copy.barcode }}</code></div>
+                            </td>
+                            {% if is_librarian %}
+                                <td>
+                                    <div class="fw-semibold">{{ loan.borrower.get_full_name|default:loan.borrower.username }}</div>
+                                    <div class="small text-muted">@{{ loan.borrower.username }}</div>
+                                </td>
+                            {% endif %}
+                            <td>{{ loan.checked_out_at|date:"d M Y H:i" }}</td>
+                            <td>
+                                <div>{{ loan.due_date }}</div>
+                                {% if not loan.returned_at and loan.overdue_days %}
+                                    <div class="small text-danger fw-bold">Overdue by {{ loan.overdue_days }}d</div>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if loan.returned_at %}
+                                    <span class="text-success">{{ loan.returned_at|date:"d M Y H:i" }}</span>
+                                {% else %}
+                                    <span class="text-muted">—</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if loan.returned_at %}
+                                    <span class="badge bg-success">Returned</span>
+                                {% elif loan.overdue_days %}
+                                    <span class="badge bg-danger">Overdue</span>
+                                {% else %}
+                                    <span class="badge bg-warning text-dark">Active</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="d-flex gap-1 flex-wrap">
+                                    {% if not loan.returned_at %}
+                                        <form method="post" action="{% url 'library:renew' loan.pk %}">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn-uims-outline btn-sm py-0 px-2" style="font-size: 0.8rem;">
+                                                Renew
+                                            </button>
+                                        </form>
+                                        {% if is_librarian %}
+                                            <form method="post" action="{% url 'library:checkin' loan.pk %}">
+                                                {% csrf_token %}
+                                                <button type="submit" class="btn btn-danger btn-sm py-0 px-2" style="font-size: 0.8rem;">
+                                                    Record return
+                                                </button>
+                                            </form>
+                                        {% endif %}
+                                    {% else %}
+                                        <span class="text-muted small">Completed</span>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    {% if loans_page.has_other_pages %}
+        <nav class="history-pagination" aria-label="Circulation history pages">
+            {% if loans_page.has_previous %}
+                <a class="btn-uims-outline btn-sm" href="?q={{ search_query|urlencode }}&amp;status={{ status_filter }}&amp;page={{ loans_page.previous_page_number }}">
+                    Previous
+                </a>
+            {% endif %}
+            <span>
+                Page {{ loans_page.number }} of {{ loans_page.paginator.num_pages }}
+            </span>
+            {% if loans_page.has_next %}
+                <a class="btn-uims-outline btn-sm" href="?q={{ search_query|urlencode }}&amp;status={{ status_filter }}&amp;page={{ loans_page.next_page_number }}">
+                    Next
+                </a>
+            {% endif %}
+        </nav>
+    {% endif %}
+{% else %}
+    <div class="uims-card p-5 text-center text-muted">
+        <i class="fa-solid fa-clock-rotate-left fa-3x mb-3 d-block opacity-40"></i>
+        <h3 class="h5">No circulation records found</h3>
+        <p class="small m-0">No loans match the selected filters or query.</p>
+    </div>
+{% endif %}
+{% endblock %}

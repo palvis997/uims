@@ -1,0 +1,337 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Class List | UIMS</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            color: #263238;
+        }
+
+        header {
+            background: #142d4e;
+            color: white;
+            padding: 22px 35px;
+        }
+
+        header h1 {
+            font-size: 23px;
+            margin-bottom: 6px;
+        }
+
+        header p {
+            color: #d5dfeb;
+            font-size: 14px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #1769aa;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .course-card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+
+        .course-card h2 {
+            color: #142d4e;
+            margin-bottom: 18px;
+        }
+
+        .course-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 18px;
+        }
+
+        .detail {
+            background: #f4f7fb;
+            padding: 15px;
+            border-radius: 7px;
+        }
+
+        .detail small {
+            display: block;
+            color: #64748b;
+            margin-bottom: 7px;
+        }
+
+        .detail strong {
+            color: #142d4e;
+        }
+
+        .summary {
+            background: #e8f2ff;
+            padding: 18px;
+            border-radius: 8px;
+            margin-bottom: 22px;
+        }
+
+        .summary strong {
+            font-size: 25px;
+            color: #1769aa;
+        }
+
+        .search-form {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .search-form input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            background: #1769aa;
+            color: white;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #125487;
+        }
+
+        .table-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            overflow-x: auto;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 750px;
+        }
+
+        th, td {
+            padding: 14px;
+            text-align: left;
+            border-bottom: 1px solid #e5e7eb;
+            font-size: 14px;
+        }
+
+        th {
+            background: #142d4e;
+            color: white;
+        }
+
+        tr:hover {
+            background: #f8fafc;
+        }
+
+        .status {
+            background: #dcfce7;
+            color: #166534;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 35px;
+            color: #64748b;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        @media (max-width: 600px) {
+            header {
+                padding: 20px;
+            }
+
+            .search-form {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>University Integrated Management System</h1>
+    <p>Lecturer Portal / Class Management</p>
+</header>
+
+<div class="container">
+
+    <a href="{% url 'academics:lecturer_dashboard' %}" class="back-link">
+        &larr; Back to Lecturer Dashboard
+    </a>
+
+    <section class="course-card">
+
+        <h2>Course Information</h2>
+
+        <div class="course-details">
+
+            <div class="detail">
+                <small>Course Code</small>
+                <strong>{{ assignment.course.code }}</strong>
+            </div>
+
+            <div class="detail">
+                <small>Course Title</small>
+                <strong>{{ assignment.course.title }}</strong>
+            </div>
+
+            <div class="detail">
+                <small>Department</small>
+                <strong>{{ assignment.course.department.name }}</strong>
+            </div>
+
+            <div class="detail">
+                <small>Academic Year</small>
+                <strong>{{ assignment.academic_semester.academic_year }}</strong>
+            </div>
+
+            <div class="detail">
+                <small>Semester</small>
+                <strong>{{ assignment.academic_semester.get_semester_display }}</strong>
+            </div>
+
+            <div class="detail">
+                <small>Lecturer</small>
+                <strong>{{ lecturer.first_name }} {{ lecturer.last_name }}</strong>
+            </div>
+
+        </div>
+
+    </section>
+
+    <div class="summary">
+        <p>Number of matching student registrations</p>
+        <strong>{{ student_count }}</strong>
+    </div>
+
+    <section class="table-card">
+
+        <h2 style="margin-bottom: 20px;">Registered Students</h2>
+
+        <form method="GET" class="search-form">
+
+            <input
+                type="text"
+                name="q"
+                placeholder="Search admission number or student name..."
+                value="{{ search_query }}"
+            >
+
+            <button type="submit">Search</button>
+
+        </form>
+
+        {% if registrations %}
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Admission Number</th>
+                    <th>Student Name</th>
+                    <th>Programme</th>
+                    <th>Study Year</th>
+                    <th>Registration Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for registration in registrations %}
+
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+
+                    <td>
+                        {{ registration.student.admission_number }}
+                    </td>
+
+                    <td>
+                        {{ registration.student.first_name }}
+                        {{ registration.student.middle_name }}
+                        {{ registration.student.last_name }}
+                    </td>
+
+                    <td>
+                        {{ registration.student.programme.name }}
+                    </td>
+
+                    <td>
+                        Year {{ registration.programme_course.academic_year }}
+                    </td>
+
+                    <td>
+                        <span class="status">
+                            {{ registration.get_status_display }}
+                        </span>
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+        {% else %}
+
+        <div class="empty">
+            <h3>No registered students found</h3>
+            <p>There are currently no matching student registrations for this course.</p>
+        </div>
+
+        {% endif %}
+
+    </section>
+
+</div>
+
+<footer>
+    University Integrated Management System &copy; 2026
+</footer>
+
+</body>
+</html>

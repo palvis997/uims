@@ -1,0 +1,426 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Attendance Sessions | UIMS</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        .container {
+            max-width: 1250px;
+            margin: 35px auto;
+            padding: 20px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            color: #64748b;
+            margin-top: 10px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 22px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+        }
+
+        .course-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .info-item {
+            padding: 17px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 9px;
+        }
+
+        .info-item strong {
+            display: block;
+            color: #64748b;
+            font-size: 12px;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .info-item span {
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .button {
+            display: inline-block;
+            padding: 12px 18px;
+            background: #2563eb;
+            color: white;
+            text-decoration: none;
+            border: none;
+            border-radius: 7px;
+            font-weight: bold;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .button:hover {
+            background: #1d4ed8;
+        }
+
+        .button:focus-visible {
+            outline: 3px solid #f59e0b;
+            outline-offset: 3px;
+        }
+
+        .secondary {
+            background: #64748b;
+        }
+
+        .secondary:hover {
+            background: #475569;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .section-header h2 {
+            margin: 0;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+        }
+
+        .table-wrapper:focus-visible {
+            outline: 3px solid #2563eb;
+            outline-offset: 3px;
+        }
+
+        .table-help {
+            color: #64748b;
+            font-size: 13px;
+            margin: 0 0 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 760px;
+        }
+
+        caption {
+            padding: 12px 16px;
+            text-align: left;
+            color: #475569;
+            font-weight: bold;
+        }
+
+        th, td {
+            padding: 16px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        th {
+            background: #f8fafc;
+            color: #475569;
+            font-size: 12px;
+            text-transform: uppercase;
+        }
+
+        tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .topic {
+            font-weight: 600;
+        }
+
+        .session-number {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            width: 35px;
+            height: 35px;
+            background: #dbeafe;
+            color: #1d4ed8;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 45px 20px;
+            color: #64748b;
+        }
+
+        .empty h3 {
+            color: #334155;
+        }
+
+        .footer {
+            margin-top: 20px;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .section-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        @media(max-width: 650px) {
+            .container {
+                padding: 12px;
+                margin: 15px auto;
+            }
+
+            .card {
+                padding: 16px;
+            }
+
+            .header h1 {
+                font-size: 22px;
+            }
+        }
+
+        @media print {
+            body {
+                background: white;
+            }
+
+            .container {
+                margin: 0;
+                padding: 0;
+            }
+
+            .card {
+                box-shadow: none;
+                border: 1px solid #ddd;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+
+            table {
+                min-width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<main class="container">
+
+    <header class="header">
+
+        <div>
+            <h1>Attendance Management</h1>
+
+            <div class="subtitle">
+                Lecturer Portal / Attendance History
+            </div>
+        </div>
+
+        <a href="{% url 'academics:lecturer_dashboard' %}"
+           class="button secondary no-print">
+            Back to Dashboard
+        </a>
+
+    </header>
+
+    <section class="card" aria-labelledby="course-info-heading">
+
+        <h2 id="course-info-heading">Course Information</h2>
+
+        <div class="course-info">
+
+            <div class="info-item">
+                <strong>Course Code</strong>
+                <span>{{ assignment.course.code }}</span>
+            </div>
+
+            <div class="info-item">
+                <strong>Course Title</strong>
+                <span>{{ assignment.course.title }}</span>
+            </div>
+
+            <div class="info-item">
+                <strong>Academic Year</strong>
+                <span>{{ assignment.academic_semester.academic_year }}</span>
+            </div>
+
+            <div class="info-item">
+                <strong>Semester</strong>
+                <span>{{ assignment.academic_semester.semester }}</span>
+            </div>
+
+        </div>
+
+    </section>
+
+    <section class="card" aria-labelledby="session-history-heading">
+
+        <div class="section-header">
+
+            <h2 id="session-history-heading">Attendance Session History</h2>
+
+            <div class="section-actions no-print">
+                <a href="{% url 'academics:create_attendance_session' assignment.id %}"
+                   class="button">
+                    Create New Session
+                </a>
+                <a href="{% url 'academics:attendance_report' assignment.id %}"
+                   class="button secondary">
+                    View Attendance Report
+                </a>
+            </div>
+
+        </div>
+
+        {% if sessions %}
+
+        <p class="table-help" id="session-table-help">
+            On narrow screens, scroll horizontally to see all session details.
+        </p>
+
+        <div class="table-wrapper"
+             role="region"
+             aria-label="Attendance session history table"
+             aria-describedby="session-table-help"
+             tabindex="0">
+
+            <table>
+                <caption>Recorded attendance sessions for {{ assignment.course.code }}</caption>
+
+                <thead>
+                    <tr>
+                        <th scope="col">Session</th>
+                        <th scope="col">Session Date</th>
+                        <th scope="col">Start Time</th>
+                        <th scope="col">End Time</th>
+                        <th scope="col">Lesson Topic</th>
+                        <th scope="col">Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for session in sessions %}
+
+                    <tr>
+
+                        <th scope="row" aria-label="Session {{ forloop.counter }}">
+                            <span class="session-number" aria-hidden="true">
+                                {{ forloop.counter }}
+                            </span>
+                        </th>
+
+                        <td>
+                            <strong>{{ session.session_date|date:"d M Y" }}</strong>
+                        </td>
+
+                        <td>{{ session.start_time|time:"g:i A" }}</td>
+
+                        <td>
+                            {% if session.end_time %}
+                                {{ session.end_time|time:"g:i A" }}
+                            {% else %}
+                                Not specified
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <span class="topic">
+                                {{ session.topic|default:"No topic provided" }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <a href="{% url 'academics:mark_attendance' session.id %}"
+                               class="button"
+                               aria-label="Open attendance register for {{ assignment.course.code }} on {{ session.session_date|date:'d M Y' }}">
+                                Open Register
+                            </a>
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div class="footer">
+            Total sessions recorded: <strong>{{ sessions|length }}</strong>
+        </div>
+
+        {% else %}
+
+        <div class="empty">
+
+            <h3>No attendance sessions recorded yet</h3>
+
+            <p>
+                Create your first attendance session to begin tracking
+                student participation in this course.
+            </p>
+
+            <a href="{% url 'academics:create_attendance_session' assignment.id %}"
+               class="button">
+                Create First Session
+            </a>
+
+        </div>
+
+        {% endif %}
+
+    </section>
+
+</main>
+
+</body>
+</html>

@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Semester Finance Report | UIMS</title>
+    <style>
+        body {
+            background: #f1f5f9;
+            color: #1e293b;
+            font-family: Arial, sans-serif;
+            line-height: 1.5;
+            margin: 0;
+        }
+        main {
+            margin: 2rem auto;
+            max-width: 78rem;
+            padding: 1rem;
+        }
+        section {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 0.6rem;
+            margin: 1rem 0;
+            padding: 1.25rem;
+        }
+        .filters, .metrics {
+            display: grid;
+            gap: 1rem;
+            grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+        }
+        label {
+            display: grid;
+            gap: 0.3rem;
+        }
+        input, select, button, .button {
+            border: 1px solid #cbd5e1;
+            border-radius: 0.3rem;
+            font: inherit;
+            padding: 0.55rem 0.75rem;
+        }
+        button, .button {
+            background: #194f90;
+            color: white;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        .metric {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 0.4rem;
+            padding: 0.8rem;
+        }
+        .metric strong {
+            display: block;
+            font-size: 1.15rem;
+        }
+        .table-wrapper {
+            overflow-x: auto;
+        }
+        table {
+            border-collapse: collapse;
+            min-width: 48rem;
+            width: 100%;
+        }
+        th, td {
+            border-bottom: 1px solid #e2e8f0;
+            padding: 0.65rem;
+            text-align: left;
+            vertical-align: top;
+        }
+        th {
+            background: #f8fafc;
+        }
+        .error {
+            color: #a11b1b;
+        }
+        .muted {
+            color: #64748b;
+        }
+        .pagination {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+    </style>
+</head>
+<body>
+<main>
+    <header>
+        <h1>Semester finance report</h1>
+        <p class="muted">
+            Invoice balances are current balances calculated with the existing
+            account-wide, oldest-invoice-first credit policy. Payment and
+            refund activity is reported separately by transaction date and is
+            not presented as an invoice allocation.
+        </p>
+    </header>
+
+    <section>
+        <form method="get" class="filters">
+            <label for="semester">
+                Academic semester
+                <select id="semester" name="semester">
+                    <option value="">Select a semester</option>
+                    {% for semester in semesters %}
+                        <option value="{{ semester.pk }}"
+                            {% if selected_semester.pk == semester.pk %}selected{% endif %}>
+                            {{ semester.academic_year }} —
+                            {{ semester.get_semester_display }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label for="programme">
+                Programme
+                <select id="programme" name="programme">
+                    <option value="">All programmes</option>
+                    {% for programme in programmes %}
+                        <option value="{{ programme.pk }}"
+                            {% if programme_id == programme.pk|stringformat:"s" %}selected{% endif %}>
+                            {{ programme.code }} — {{ programme.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label for="study_year">
+                Study year
+                <input id="study_year" name="study_year" type="number"
+                       min="1" value="{{ study_year }}">
+            </label>
+            <button type="submit">Run report</button>
+        </form>
+        {% for error in filter_errors %}
+            <p class="error" role="alert">{{ error }}</p>
+        {% endfor %}
+    </section>
+
+    {% if report_ready and not filter_errors %}
+        <section>
+            <h2>
+                {{ selected_semester.academic_year }} —
+                {{ selected_semester.get_semester_display }}
+            </h2>
+            <p>
+                Payment/refund activity date window:
+                {{ transaction_start_date }} through {{ transaction_end_date }}.
+            </p>
+            <p>
+                <a class="button" href="?{{ csv_query }}">
+                    Download finance report CSV
+                </a>
+            </p>
+            <div class="metrics">
+                <div class="metric">
+                    <span>Invoices</span>
+                    <strong>{{ totals.invoice_count }}</strong>
+                </div>
+                <div class="metric">
+                    <span>Invoice amount due</span>
+                    <strong>KES {{ totals.amount_due|floatformat:2 }}</strong>
+                </div>
+                <div class="metric">
+                    <span>Current paid toward these invoices</span>
+                    <strong>KES {{ totals.amount_paid|floatformat:2 }}</strong>
+                </div>
+                <div class="metric">
+                    <span>Current outstanding</span>
+                    <strong>KES {{ totals.outstanding|floatformat:2 }}</strong>
+                </div>
+                <div class="metric">
+                    <span>Account credit for included students</span>
+                    <strong>KES {{ totals.account_credit|floatformat:2 }}</strong>
+                </div>
+                <div class="metric">
+                    <span>Payment activity in this date window</span>
+                    <strong>KES {{ totals.payments|floatformat:2 }}</strong>
+                </div>
+                <div class="metric">
+                    <span>Refund activity in this date window</span>
+                    <strong>KES {{ totals.refunds|floatformat:2 }}</strong>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <h2>Invoice balances</h2>
+            <p>Balances use all account payments/refunds as of now, including carry-forward credit.</p>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th scope="col">Invoice</th>
+                            <th scope="col">Student</th>
+                            <th scope="col">Programme</th>
+                            <th scope="col">Year</th>
+                            <th scope="col">Amount due</th>
+                            <th scope="col">Current paid</th>
+                            <th scope="col">Current outstanding</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in invoice_page %}
+                            <tr>
+                                <td>{{ row.invoice.invoice_number }}</td>
+                                <td>
+                                    {{ row.invoice.student.admission_number }} —
+                                    {{ row.invoice.student.first_name }}
+                                    {{ row.invoice.student.last_name }}
+                                </td>
+                                <td>{{ row.invoice.fee_schedule.programme.code }}</td>
+                                <td>{{ row.invoice.study_year }}</td>
+                                <td>KES {{ row.invoice.amount_due|floatformat:2 }}</td>
+                                <td>KES {{ row.amount_paid|floatformat:2 }}</td>
+                                <td>KES {{ row.outstanding|floatformat:2 }}</td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="7">No invoices match these filters.</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% if previous_page_query or next_page_query %}
+                <nav class="pagination" aria-label="Invoice pages">
+                    {% if previous_page_query %}
+                        <a href="?{{ previous_page_query }}">Previous</a>
+                    {% endif %}
+                    {% if next_page_query %}
+                        <a href="?{{ next_page_query }}">Next</a>
+                    {% endif %}
+                </nav>
+            {% endif %}
+        </section>
+
+        <section>
+            <h2>Payments by method</h2>
+            <p>Payment date is within the selected academic semester's calendar dates.</p>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th scope="col">Method</th>
+                            <th scope="col">Transactions</th>
+                            <th scope="col">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in payment_summaries %}
+                            <tr>
+                                <td>{{ row.method_label }}</td>
+                                <td>{{ row.count }}</td>
+                                <td>KES {{ row.total|floatformat:2 }}</td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="3">No payments in this date window.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section>
+            <h2>Refunds by original payment method</h2>
+            <p>Refund date is within the selected academic semester's calendar dates.</p>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th scope="col">Method</th>
+                            <th scope="col">Refunds</th>
+                            <th scope="col">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in refund_summaries %}
+                            <tr>
+                                <td>{{ row.method_label }}</td>
+                                <td>{{ row.count }}</td>
+                                <td>KES {{ row.total|floatformat:2 }}</td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="3">No refunds in this date window.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    {% elif not filter_errors %}
+        <section>
+            {% if semesters %}
+                <p>Select an academic semester to run the finance report.</p>
+            {% else %}
+                <p>No academic semesters are configured yet.</p>
+            {% endif %}
+        </section>
+    {% endif %}
+
+    <p>
+        <a href="{% url 'finance:dashboard' %}">Back to finance workspace</a>
+        · <a href="{% url 'notifications:inbox' %}">
+            Notifications ({{ unread_notification_count }})
+        </a>
+    </p>
+</main>
+</body>
+</html>

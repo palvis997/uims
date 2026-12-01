@@ -1,0 +1,559 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Course Assessments | UIMS</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6fa;
+            color: #263445;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 250px;
+            background: #142d4e;
+            color: white;
+            padding: 28px 20px;
+            flex-shrink: 0;
+        }
+
+        .brand {
+            font-size: 21px;
+            font-weight: bold;
+            color: #f2c14e;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            font-size: 12px;
+            color: #cbd5e1;
+            margin-bottom: 40px;
+        }
+
+        .nav-title {
+            font-size: 11px;
+            color: #94a3b8;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+        }
+
+        .nav-link {
+            display: block;
+            padding: 13px 14px;
+            color: #dbe5f1;
+            text-decoration: none;
+            border-radius: 7px;
+            margin-bottom: 9px;
+            font-size: 14px;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: #25466c;
+            color: #f2c14e;
+        }
+
+        .main {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .topbar {
+            background: white;
+            padding: 22px 35px;
+            border-bottom: 1px solid #e5eaf1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .content {
+            padding: 35px;
+        }
+
+        .page-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .page-heading h1 {
+            font-size: 25px;
+            margin-bottom: 8px;
+        }
+
+        .muted {
+            color: #718096;
+            font-size: 14px;
+        }
+
+        .button {
+            display: inline-block;
+            padding: 12px 17px;
+            border-radius: 7px;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .primary {
+            background: #142d4e;
+            color: white;
+        }
+
+        .primary:hover {
+            background: #25466c;
+        }
+
+        .gold {
+            background: #f2c14e;
+            color: #142d4e;
+        }
+
+        .success {
+            background: #15803d;
+            color: white;
+        }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.04);
+            margin-bottom: 22px;
+        }
+
+        .course-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 20px;
+        }
+
+        .info-label {
+            color: #718096;
+            font-size: 12px;
+            margin-bottom: 7px;
+        }
+
+        .info-value {
+            font-weight: bold;
+            font-size: 15px;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 850px;
+        }
+
+        th, td {
+            padding: 16px 13px;
+            text-align: left;
+            border-bottom: 1px solid #edf0f5;
+            font-size: 13px;
+        }
+
+        th {
+            background: #f8fafc;
+            color: #64748b;
+            font-size: 11px;
+            text-transform: uppercase;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .draft {
+            background: #fff4d6;
+            color: #986500;
+        }
+
+        .published {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .closed {
+            background: #e2e8f0;
+            color: #475569;
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .messages {
+            margin-bottom: 20px;
+        }
+
+        .message {
+            padding: 13px;
+            margin-bottom: 10px;
+            border-radius: 7px;
+            background: #e0f2fe;
+            color: #075985;
+            font-size: 13px;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 55px 20px;
+            color: #718096;
+        }
+
+        .empty h3 {
+            color: #263445;
+            margin-bottom: 10px;
+        }
+
+        .sidebar-footer {
+            margin-top: 45px;
+            border-top: 1px solid #34516f;
+            padding-top: 20px;
+        }
+
+        .sidebar-footer a {
+            color: #dbe5f1;
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        @media(max-width: 750px) {
+            .layout {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                padding: 20px;
+            }
+
+            .subtitle {
+                margin-bottom: 20px;
+            }
+
+            .content {
+                padding: 20px 14px;
+            }
+
+            .topbar {
+                padding: 18px;
+            }
+
+            .page-heading h1 {
+                font-size: 21px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar">
+
+        <div class="brand">UIMS</div>
+
+        <div class="subtitle">
+            University Integrated Management System
+        </div>
+
+        <div class="nav-title">Lecturer Navigation</div>
+
+        <a href="{% url 'academics:lecturer_dashboard' %}"
+           class="nav-link">
+            Dashboard
+        </a>
+
+        <a href="{% url 'academics:lecturer_class_list' assignment.pk %}"
+           class="nav-link">
+            My Students
+        </a>
+
+        <a href="{% url 'academics:attendance_sessions' assignment.pk %}"
+           class="nav-link">
+            Attendance
+        </a>
+
+        <a href="{% url 'academics:assessment_list' assignment.pk %}"
+           class="nav-link active">
+            Assessments
+        </a>
+
+        <div class="sidebar-footer">
+            <a href="{% url 'academics:lecturer_dashboard' %}">
+                Back to Dashboard
+            </a>
+        </div>
+
+    </aside>
+
+    <main class="main">
+
+        <header class="topbar">
+            <div>
+                <strong>Assessment Management</strong>
+            </div>
+
+            <div class="muted">
+                {{ request.user.username }}
+            </div>
+        </header>
+
+        <section class="content">
+
+            {% if messages %}
+                <div class="messages">
+                    {% for message in messages %}
+                        <div class="message">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <div class="page-heading">
+                <div>
+                    <h1>Course Assessments</h1>
+
+                    <p class="muted">
+                        Create assessments and manage student results.
+                    </p>
+                </div>
+
+                <a href="{% url 'academics:create_assessment' assignment.pk %}"
+                   class="button gold">
+                    + Create Assessment
+                </a>
+            </div>
+
+            <div class="card">
+
+                <div class="course-info">
+
+                    <div>
+                        <div class="info-label">Course</div>
+
+                        <div class="info-value">
+                            {{ assignment.course.code }}
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="info-label">Course Title</div>
+
+                        <div class="info-value">
+                            {{ assignment.course.title }}
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="info-label">Academic Year</div>
+
+                        <div class="info-value">
+                            {{ assignment.academic_semester.academic_year }}
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="info-label">Semester</div>
+
+                        <div class="info-value">
+                            {{ assignment.academic_semester.semester }}
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="card">
+
+                <h3 style="margin-bottom: 20px;">
+                    Assessment Register
+                </h3>
+
+                {% if assessments %}
+
+                    <div class="table-wrapper">
+
+                        <table>
+
+                            <thead>
+                                <tr>
+                                    <th>Assessment</th>
+                                    <th>Type</th>
+                                    <th>Maximum Marks</th>
+                                    <th>Weight</th>
+                                    <th>Date</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                                {% for assessment in assessments %}
+
+                                    <tr>
+
+                                        <td>
+                                            <strong>
+                                                {{ assessment.title }}
+                                            </strong>
+                                        </td>
+
+                                        <td>
+                                            {{ assessment.get_assessment_type_display }}
+                                        </td>
+
+                                        <td>
+                                            {{ assessment.maximum_marks }}
+                                        </td>
+
+                                        <td>
+                                            {{ assessment.weight_percentage }}%
+                                        </td>
+
+                                        <td>
+                                            {{ assessment.assessment_date|date:"d M Y" }}
+                                        </td>
+
+                                        <td>
+
+                                            {% if assessment.status == "DRAFT" %}
+                                                <span class="badge draft">
+                                                    Draft
+                                                </span>
+
+                                            {% elif assessment.status == "PUBLISHED" %}
+                                                <span class="badge published">
+                                                    Published
+                                                </span>
+
+                                            {% else %}
+                                                <span class="badge closed">
+                                                    Closed
+                                                </span>
+                                            {% endif %}
+
+                                        </td>
+
+                                        <td>
+
+                                            <div class="actions">
+
+                                                {% if assessment.status == "DRAFT" %}
+
+                                                    <a href="{% url 'academics:enter_assessment_marks' assessment.pk %}"
+                                                       class="button primary">
+                                                        Enter Marks
+                                                    </a>
+
+                                                    <form method="POST"
+                                                          action="{% url 'academics:publish_assessment_results' assessment.pk %}"
+                                                          onsubmit="return confirm('Publish results for this assessment?');">
+
+                                                        {% csrf_token %}
+
+                                                        <button type="submit"
+                                                                class="button success">
+                                                            Publish
+                                                        </button>
+
+                                                    </form>
+
+                                                {% elif assessment.status == "PUBLISHED" %}
+
+                                                    <span class="muted">
+                                                        Results published
+                                                    </span>
+
+                                                {% else %}
+
+                                                    <span class="muted">
+                                                        Assessment closed
+                                                    </span>
+
+                                                {% endif %}
+
+                                            </div>
+
+                                        </td>
+
+                                    </tr>
+
+                                {% endfor %}
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                {% else %}
+
+                    <div class="empty">
+
+                        <h3>No Assessments Created</h3>
+
+                        <p>
+                            You have not created any assessments
+                            for this course yet.
+                        </p>
+
+                        <br>
+
+                        <a href="{% url 'academics:create_assessment' assignment.pk %}"
+                           class="button gold">
+                            Create Your First Assessment
+                        </a>
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Enrolment Report | UIMS</title>
+    <style>
+        body {
+            background: #f1f5f9;
+            color: #1e293b;
+            font-family: Arial, sans-serif;
+            line-height: 1.5;
+            margin: 0;
+        }
+        main {
+            margin: 2rem auto;
+            max-width: 78rem;
+            padding: 1rem;
+        }
+        section {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 0.6rem;
+            margin: 1rem 0;
+            padding: 1.25rem;
+        }
+        .filters {
+            align-items: end;
+            display: grid;
+            gap: 0.8rem;
+            grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+        }
+        label {
+            display: grid;
+            gap: 0.3rem;
+        }
+        input, select, button, .button {
+            border: 1px solid #cbd5e1;
+            border-radius: 0.3rem;
+            font: inherit;
+            padding: 0.55rem 0.75rem;
+        }
+        button, .button {
+            background: #194f90;
+            color: white;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        .table-wrapper {
+            overflow-x: auto;
+        }
+        table {
+            border-collapse: collapse;
+            min-width: 55rem;
+            width: 100%;
+        }
+        th, td {
+            border-bottom: 1px solid #e2e8f0;
+            padding: 0.65rem;
+            text-align: left;
+            vertical-align: top;
+        }
+        th {
+            background: #f8fafc;
+        }
+        .error {
+            color: #a11b1b;
+        }
+        .muted {
+            color: #64748b;
+        }
+        .pagination {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+    </style>
+</head>
+<body>
+<main>
+    <header>
+        <h1>Student enrolment report</h1>
+        <p class="muted">
+            Registration records are matched to the selected academic semester
+            by their registration date falling within its start and end dates,
+            and by matching semester number.
+        </p>
+    </header>
+
+    <section>
+        <form method="get" class="filters">
+            <label for="semester">
+                Academic semester
+                <select id="semester" name="semester">
+                    <option value="">Select a semester</option>
+                    {% for semester in semesters %}
+                        <option value="{{ semester.pk }}"
+                            {% if selected_semester.pk == semester.pk %}selected{% endif %}>
+                            {{ semester.academic_year }} —
+                            {{ semester.get_semester_display }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label for="programme">
+                Programme
+                <select id="programme" name="programme">
+                    <option value="">All programmes</option>
+                    {% for programme in programmes %}
+                        <option value="{{ programme.pk }}"
+                            {% if programme_id == programme.pk|stringformat:"s" %}selected{% endif %}>
+                            {{ programme.code }} — {{ programme.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label for="study_year">
+                Study year
+                <input id="study_year" name="study_year" type="number"
+                       min="1" value="{{ study_year }}">
+            </label>
+            <label for="course">
+                Course
+                <select id="course" name="course">
+                    <option value="">All courses</option>
+                    {% for course in courses %}
+                        <option value="{{ course.pk }}"
+                            {% if course_id == course.pk|stringformat:"s" %}selected{% endif %}>
+                            {{ course.code }} — {{ course.title }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </label>
+            <label for="status">
+                Registration status
+                <select id="status" name="status">
+                    <option value="">All statuses</option>
+                    {% for value, label in status_choices %}
+                        <option value="{{ value }}"
+                            {% if registration_status == value %}selected{% endif %}>
+                            {{ label }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </label>
+            <button type="submit">Run report</button>
+        </form>
+        {% for error in filter_errors %}
+            <p class="error" role="alert">{{ error }}</p>
+        {% endfor %}
+    </section>
+
+    {% if report_ready and not filter_errors %}
+        <section>
+            <h2>Course totals by registration status</h2>
+            <p>
+                {{ selected_semester.academic_year }},
+                {{ selected_semester.get_semester_display }} ·
+                {{ selected_semester.start_date }} through
+                {{ selected_semester.end_date }}.
+                Counts reflect the selected filters.
+            </p>
+            <p>
+                <a class="button" href="?{{ summary_csv_query }}">
+                    Download course summary CSV
+                </a>
+                <a class="button" href="?{{ roster_csv_query }}">
+                    Download student roster CSV
+                </a>
+            </p>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th scope="col">Programme</th>
+                            <th scope="col">Study year</th>
+                            <th scope="col">Semester</th>
+                            <th scope="col">Course</th>
+                            <th scope="col">Total</th>
+                            <th scope="col">Registered</th>
+                            <th scope="col">Approved</th>
+                            <th scope="col">Dropped</th>
+                            <th scope="col">Completed</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in summary_rows %}
+                            <tr>
+                                <td>
+                                    {{ row.programme_course__programme__code }} —
+                                    {{ row.programme_course__programme__name }}
+                                </td>
+                                <td>{{ row.programme_course__academic_year }}</td>
+                                <td>{{ row.programme_course__semester }}</td>
+                                <td>
+                                    {{ row.programme_course__course__code }} —
+                                    {{ row.programme_course__course__title }}
+                                </td>
+                                <td>{{ row.total }}</td>
+                                <td>{{ row.registered }}</td>
+                                <td>{{ row.approved }}</td>
+                                <td>{{ row.dropped }}</td>
+                                <td>{{ row.completed }}</td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="9">No matching registrations were found.</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section>
+            <h2>Student roster</h2>
+            {% if page_obj %}
+                <p>
+                    Showing {{ page_obj.start_index }}–{{ page_obj.end_index }}
+                    of {{ page_obj.paginator.count }} registration(s).
+                </p>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th scope="col">Admission number</th>
+                                <th scope="col">Student</th>
+                                <th scope="col">Programme</th>
+                                <th scope="col">Study year</th>
+                                <th scope="col">Semester</th>
+                                <th scope="col">Course</th>
+                                <th scope="col">Status</th>
+                                <th scope="col">Registered on</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for registration in page_obj %}
+                                <tr>
+                                    <td>{{ registration.student.admission_number }}</td>
+                                    <td>
+                                        {{ registration.student.first_name }}
+                                        {% if registration.student.middle_name %}{{ registration.student.middle_name }} {% endif %}
+                                        {{ registration.student.last_name }}
+                                    </td>
+                                    <td>{{ registration.student.programme.code }}</td>
+                                    <td>{{ registration.academic_year }}</td>
+                                    <td>{{ registration.get_semester_display }}</td>
+                                    <td>
+                                        {{ registration.programme_course.course.code }} —
+                                        {{ registration.programme_course.course.title }}
+                                    </td>
+                                    <td>{{ registration.get_status_display }}</td>
+                                    <td>{{ registration.registration_date }}</td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="8">No matching registrations were found.</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <nav class="pagination" aria-label="Roster pages">
+                    {% if previous_page_query %}
+                        <a href="?{{ previous_page_query }}">Previous</a>
+                    {% endif %}
+                    {% if next_page_query %}
+                        <a href="?{{ next_page_query }}">Next</a>
+                    {% endif %}
+                </nav>
+            {% else %}
+                <p>Select an academic semester to see registrations.</p>
+            {% endif %}
+        </section>
+    {% elif not filter_errors %}
+        <section>
+            {% if semesters %}
+                <p>Select an academic semester to run the enrolment report.</p>
+            {% else %}
+                <p>No academic semesters are configured yet.</p>
+            {% endif %}
+        </section>
+    {% endif %}
+
+    <p>
+        <a href="{% url 'dashboard_redirect' %}">Back to dashboard</a>
+        · <a href="{% url 'notifications:inbox' %}">
+            Notifications ({{ unread_notification_count }})
+        </a>
+    </p>
+</main>
+</body>
+</html>

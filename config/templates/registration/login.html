@@ -1,0 +1,368 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UIMS | University Login</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Segoe UI", Arial, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 25px;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    rgba(5, 20, 38, 0.82),
+                    rgba(8, 35, 65, 0.55),
+                    rgba(0, 0, 0, 0.72)
+                ),
+                url("{% static 'images/login.jpg' %}");
+
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+        }
+
+        .login-container {
+            width: 100%;
+            max-width: 430px;
+        }
+
+        .university-brand {
+            text-align: center;
+            color: white;
+            margin-bottom: 25px;
+        }
+
+        .brand-icon {
+            width: 65px;
+            height: 65px;
+            margin: 0 auto 15px;
+            border-radius: 18px;
+            background: rgba(255,255,255,0.16);
+            border: 1px solid rgba(255,255,255,0.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            backdrop-filter: blur(10px);
+        }
+
+        .university-brand h1 {
+            font-size: 29px;
+            letter-spacing: 3px;
+            font-weight: 800;
+        }
+
+        .university-brand p {
+            margin-top: 7px;
+            font-size: 13px;
+            color: #dbeafe;
+            letter-spacing: 1px;
+        }
+
+        .login-card {
+            width: 100%;
+            padding: 38px 35px;
+            border-radius: 20px;
+
+            background: rgba(255,255,255,0.94);
+            backdrop-filter: blur(18px);
+
+            border: 1px solid rgba(255,255,255,0.45);
+
+            box-shadow:
+                0 25px 70px rgba(0,0,0,0.35);
+        }
+
+        .login-heading {
+            margin-bottom: 28px;
+        }
+
+        .login-heading h2 {
+            color: #123b63;
+            font-size: 27px;
+            font-weight: 750;
+        }
+
+        .login-heading p {
+            color: #64748b;
+            font-size: 14px;
+            margin-top: 8px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 9px;
+            color: #334155;
+            font-size: 14px;
+            font-weight: 650;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px 15px;
+            border: 1px solid #cbd5e1;
+            border-radius: 9px;
+            background: #f8fafc;
+            color: #0f172a;
+            font-size: 15px;
+            outline: none;
+            transition: 0.25s;
+        }
+
+        input:focus {
+            border-color: #2563eb;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(37,99,235,0.12);
+        }
+
+        .password-wrapper {
+            position: relative;
+        }
+
+        .password-wrapper input {
+            padding-right: 75px;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            border: none;
+            background: transparent;
+            color: #2563eb;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            width: auto;
+            margin: 0;
+            padding: 6px;
+        }
+
+        .toggle-password:hover {
+            color: #123b63;
+        }
+
+        .login-button {
+            width: 100%;
+            padding: 15px;
+            margin-top: 8px;
+            border: none;
+            border-radius: 9px;
+
+            background: linear-gradient(
+                135deg,
+                #123b63,
+                #2563eb
+            );
+
+            color: white;
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .login-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 9px 22px rgba(18,59,99,0.3);
+        }
+
+        .login-button:focus-visible,
+        .toggle-password:focus-visible {
+            outline: 3px solid #f59e0b;
+            outline-offset: 3px;
+        }
+
+        .error {
+            padding: 12px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            background: #fee2e2;
+            color: #b91c1c;
+            font-size: 13px;
+        }
+
+        .security-note {
+            margin-top: 22px;
+            text-align: center;
+            color: #64748b;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .footer {
+            text-align: center;
+            color: rgba(255,255,255,0.8);
+            font-size: 12px;
+            margin-top: 25px;
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 18px;
+                background-attachment: scroll;
+            }
+
+            .login-card {
+                padding: 30px 23px;
+            }
+
+            .university-brand h1 {
+                font-size: 25px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="login-container">
+
+        <header class="university-brand">
+            <div class="brand-icon" aria-hidden="true">🎓</div>
+
+            <h1>UIMS</h1>
+
+            <p>UNIVERSITY INTEGRATED MANAGEMENT SYSTEM</p>
+        </header>
+
+        <main class="login-card">
+
+            <div class="login-heading">
+                <h2>Welcome Back</h2>
+                <p>Sign in to your university account.</p>
+            </div>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div style="padding: 12px 14px; margin-bottom: 20px; border-radius: 8px; font-size: 13px; line-height: 1.5; {% if message.tags == 'success' %}background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0;{% elif message.tags == 'error' %}background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca;{% else %}background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd;{% endif %}" role="alert">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            {% if form.errors %}
+                <div class="error" role="alert">
+                    Invalid username or password.
+                    Please try again.
+                </div>
+            {% endif %}
+
+            <form method="post">
+                {% csrf_token %}
+
+                <div class="form-group">
+                    <label for="id_username">Username</label>
+
+                    <input
+                        type="text"
+                        id="id_username"
+                        name="username"
+                        placeholder="Enter your username"
+                        autocomplete="username"
+                        required
+                        autofocus
+                    >
+                </div>
+
+                <div class="form-group" style="margin-bottom: 10px;">
+                    <label for="id_password">Password</label>
+
+                    <div class="password-wrapper">
+                        <input
+                            type="password"
+                            id="id_password"
+                            name="password"
+                            placeholder="Enter your password"
+                            autocomplete="current-password"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            class="toggle-password"
+                            id="togglePassword"
+                            aria-controls="id_password"
+                            aria-pressed="false"
+                        >
+                            Show
+                        </button>
+                    </div>
+                </div>
+
+                <div style="display: flex; justify-content: flex-end; margin-bottom: 20px;">
+                    <a href="{% url 'accounts:password_reset_request' %}" style="color: #2563eb; font-size: 13px; font-weight: 600; text-decoration: none;">
+                        Forgot your password?
+                    </a>
+                </div>
+
+                {% if next %}
+                    <input
+                        type="hidden"
+                        name="next"
+                        value="{{ next }}"
+                    >
+                {% endif %}
+
+                <button type="submit" class="login-button">
+                    Sign In
+                </button>
+
+            </form>
+
+            <div class="security-note">
+                <p>🔒 Secure University Authentication</p>
+                <p>Your account information is protected.</p>
+            </div>
+
+        </main>
+
+        <footer class="footer">
+            &copy; {% now "Y" %} UIMS.
+            University Management Portal.
+        </footer>
+
+    </div>
+
+    <script>
+        const togglePassword = document.getElementById("togglePassword");
+        const passwordInput = document.getElementById("id_password");
+
+        togglePassword.addEventListener("click", function () {
+            const isHidden = passwordInput.type === "password";
+
+            passwordInput.type = isHidden ? "text" : "password";
+
+            togglePassword.textContent = isHidden ? "Hide" : "Show";
+
+            togglePassword.setAttribute(
+                "aria-pressed",
+                isHidden ? "true" : "false"
+            );
+        });
+    </script>
+
+</body>
+</html>

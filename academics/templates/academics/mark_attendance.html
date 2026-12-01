@@ -1,0 +1,561 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Mark Attendance | UIMS</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        .container {
+            max-width: 1250px;
+            margin: 35px auto;
+            padding: 20px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 22px;
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 27px;
+        }
+
+        .subtitle {
+            color: #64748b;
+            margin-top: 8px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 22px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+        }
+
+        .course-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 15px;
+        }
+
+        .info-item {
+            background: #f8fafc;
+            padding: 17px;
+            border-radius: 9px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .info-item strong {
+            display: block;
+            margin-bottom: 9px;
+            color: #64748b;
+            font-size: 12px;
+            text-transform: uppercase;
+        }
+
+        .info-item span {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .count {
+            font-size: 27px !important;
+            color: #2563eb;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 22px;
+        }
+
+        .summary-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 5px solid #94a3b8;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.04);
+        }
+
+        .summary-card h3 {
+            margin: 0 0 10px;
+            font-size: 13px;
+            color: #64748b;
+        }
+
+        .summary-card p {
+            margin: 0;
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .present { border-left-color: #16a34a; }
+        .absent { border-left-color: #dc2626; }
+        .late { border-left-color: #d97706; }
+        .excused { border-left-color: #2563eb; }
+
+        .message {
+            padding: 13px 16px;
+            margin: 15px 0;
+            border-radius: 8px;
+            font-weight: 500;
+        }
+
+        .message.success {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .message.error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .message.warning {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 850px;
+        }
+
+        th, td {
+            padding: 15px;
+            border-bottom: 1px solid #e2e8f0;
+            text-align: left;
+        }
+
+        th {
+            background: #f8fafc;
+            color: #475569;
+            font-size: 13px;
+            text-transform: uppercase;
+        }
+
+        tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font-size: 14px;
+            background: white;
+        }
+
+        select:focus, input:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37,99,235,0.12);
+        }
+
+        .button {
+            display: inline-block;
+            padding: 12px 20px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            text-decoration: none;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .button:hover {
+            background: #1d4ed8;
+        }
+
+        .secondary {
+            background: #64748b;
+        }
+
+        .secondary:hover {
+            background: #475569;
+        }
+
+        .actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 22px;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 35px;
+            color: #64748b;
+        }
+
+        .percentage {
+            margin-top: 15px;
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .progress {
+            width: 100%;
+            height: 9px;
+            background: #e2e8f0;
+            border-radius: 20px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: #16a34a;
+            transition: width 0.3s ease;
+        }
+
+        @media(max-width: 600px) {
+            .container {
+                padding: 10px;
+                margin: 15px auto;
+            }
+
+            .card {
+                padding: 16px;
+            }
+
+            .header h1 {
+                font-size: 22px;
+            }
+        }
+
+        @media print {
+            body {
+                background: white;
+            }
+
+            .container {
+                max-width: 100%;
+                margin: 0;
+                padding: 0;
+            }
+
+            .card, .summary-card {
+                box-shadow: none;
+                border: 1px solid #ddd;
+            }
+
+            .actions, .message, .no-print {
+                display: none !important;
+            }
+
+            table {
+                min-width: 100%;
+            }
+
+            select, input {
+                border: none;
+                appearance: none;
+                padding: 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <div>
+            <h1>Student Attendance Register</h1>
+            <div class="subtitle">
+                University Integrated Management System
+            </div>
+        </div>
+
+        <button class="button secondary no-print"
+                type="button"
+                onclick="window.print()">
+            Print Register
+        </button>
+    </div>
+
+    <div class="card">
+
+        <h2>Session Information</h2>
+
+        <div class="course-info">
+
+            <div class="info-item">
+                <strong>Course</strong>
+                <span>{{ assignment.course.code }} - {{ assignment.course.title }}</span>
+            </div>
+
+            <div class="info-item">
+                <strong>Academic Year</strong>
+                <span>{{ assignment.academic_semester.academic_year }}</span>
+            </div>
+
+            <div class="info-item">
+                <strong>Semester</strong>
+                <span>{{ assignment.academic_semester.semester }}</span>
+            </div>
+
+            <div class="info-item">
+                <strong>Session Date</strong>
+                <span>{{ session.session_date }}</span>
+            </div>
+
+            <div class="info-item">
+                <strong>Start Time</strong>
+                <span>{{ session.start_time }}</span>
+            </div>
+
+            <div class="info-item">
+                <strong>Total Students</strong>
+                <span class="count">{{ student_count }}</span>
+            </div>
+
+        </div>
+
+        {% if session.topic %}
+            <p><strong>Lesson Topic:</strong> {{ session.topic }}</p>
+        {% endif %}
+
+    </div>
+
+    <div class="summary-grid">
+
+        <div class="summary-card present">
+            <h3>Present</h3>
+            <p id="presentCount">0</p>
+        </div>
+
+        <div class="summary-card absent">
+            <h3>Absent</h3>
+            <p id="absentCount">0</p>
+        </div>
+
+        <div class="summary-card late">
+            <h3>Late</h3>
+            <p id="lateCount">0</p>
+        </div>
+
+        <div class="summary-card excused">
+            <h3>Excused</h3>
+            <p id="excusedCount">0</p>
+        </div>
+
+    </div>
+
+    <div class="card">
+
+        <h2>Mark Student Attendance</h2>
+
+        {% if messages %}
+            {% for message in messages %}
+                {% if forloop.last %}
+                    <div class="message {{ message.tags }}">
+                        {{ message }}
+                    </div>
+                {% endif %}
+            {% endfor %}
+        {% endif %}
+
+        {% if records %}
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Admission Number</th>
+                            <th>Student Name</th>
+                            <th>Attendance Status</th>
+                            <th>Notes</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for record in records %}
+
+                        <tr>
+
+                            <td>{{ forloop.counter }}</td>
+
+                            <td>
+                                {{ record.course_registration.student.admission_number }}
+                            </td>
+
+                            <td>
+                                {{ record.course_registration.student.first_name }}
+                                {{ record.course_registration.student.middle_name }}
+                                {{ record.course_registration.student.last_name }}
+                            </td>
+
+                            <td>
+
+                                <select
+                                    name="status_{{ record.pk }}"
+                                    class="attendance-status"
+                                    required>
+
+                                    {% for value, label in status_choices %}
+
+                                        <option value="{{ value }}"
+                                            {% if record.status == value %}selected{% endif %}>
+                                            {{ label }}
+                                        </option>
+
+                                    {% endfor %}
+
+                                </select>
+
+                            </td>
+
+                            <td>
+                                <input
+                                    type="text"
+                                    name="notes_{{ record.pk }}"
+                                    value="{{ record.notes }}"
+                                    placeholder="Optional notes">
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <div class="percentage">
+                Attendance percentage:
+                <strong id="attendancePercentage">0%</strong>
+
+                <div class="progress">
+                    <div class="progress-bar" id="attendanceProgress"></div>
+                </div>
+            </div>
+
+            <div class="actions">
+
+                <button type="submit" class="button">
+                    Save Attendance
+                </button>
+
+                <a href="{% url 'academics:attendance_sessions' assignment.id %}"
+                   class="button secondary">
+                    Back to Sessions
+                </a>
+
+            </div>
+
+        </form>
+
+        {% else %}
+
+            <div class="empty">
+                <h3>No students found</h3>
+                <p>There are currently no eligible registered students for this session.</p>
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+<script>
+    function updateAttendanceSummary() {
+
+        const selects = document.querySelectorAll(".attendance-status");
+
+        let present = 0;
+        let absent = 0;
+        let late = 0;
+        let excused = 0;
+
+        selects.forEach(function(select) {
+
+            if (select.value === "PRESENT") {
+                present++;
+            }
+
+            if (select.value === "ABSENT") {
+                absent++;
+            }
+
+            if (select.value === "LATE") {
+                late++;
+            }
+
+            if (select.value === "EXCUSED") {
+                excused++;
+            }
+
+        });
+
+        const total = selects.length;
+        const attended = present + late;
+
+        const percentage = total > 0
+            ? Math.round((attended / total) * 100)
+            : 0;
+
+        document.getElementById("presentCount").textContent = present;
+        document.getElementById("absentCount").textContent = absent;
+        document.getElementById("lateCount").textContent = late;
+        document.getElementById("excusedCount").textContent = excused;
+
+        document.getElementById("attendancePercentage").textContent =
+            percentage + "%";
+
+        document.getElementById("attendanceProgress").style.width =
+            percentage + "%";
+    }
+
+    document.querySelectorAll(".attendance-status").forEach(function(select) {
+        select.addEventListener("change", updateAttendanceSummary);
+    });
+
+    updateAttendanceSummary();
+</script>
+
+</body>
+</html>

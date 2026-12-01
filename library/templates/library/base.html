@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    {% load static %}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}UIMS LibraryHub{% endblock %}</title>
+
+    <!-- Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Lexend:wght@300;400;500;600;700&family=Open+Sans:wght@300;400;500;600;700&family=Georgia&display=swap" rel="stylesheet">
+
+    <!-- FontAwesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --uims-navy: #0b1329;
+            --uims-navy-surface: #131d3b;
+            --uims-navy-light: #1e2b4d;
+            --uims-gold: #d4af37;
+            --uims-gold-hover: #b8972e;
+            --uims-gold-light: #fef3c7;
+            --bg-body: #0a0f1d;
+            --surface-card: rgba(19, 29, 59, 0.85);
+            --surface-card-solid: #131d3b;
+            --border-color: rgba(212, 175, 55, 0.2);
+            --border-subtle: rgba(255, 255, 255, 0.08);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --sidebar-width: 270px;
+            --header-height: 64px;
+            --radius-md: 10px;
+            --radius-lg: 16px;
+        }
+
+        /* Light Mode */
+        body.light-mode {
+            --bg-body: #f4f6fb;
+            --surface-card: #ffffff;
+            --surface-card-solid: #ffffff;
+            --uims-navy-surface: #ffffff;
+            --border-color: rgba(11, 19, 41, 0.12);
+            --border-subtle: rgba(0, 0, 0, 0.06);
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+        }
+
+        /* High Contrast Mode */
+        body.high-contrast {
+            --bg-body: #000000 !important;
+            --surface-card: #000000 !important;
+            --surface-card-solid: #000000 !important;
+            --uims-navy: #000000 !important;
+            --uims-navy-surface: #000000 !important;
+            --uims-gold: #ffff00 !important;
+            --border-color: #ffff00 !important;
+            --border-subtle: #ffffff !important;
+            --text-main: #ffffff !important;
+            --text-muted: #ffff00 !important;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        /* Top Navigation Header */
+        .uims-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: var(--header-height);
+            background: rgba(11, 19, 41, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 1.5rem;
+            z-index: 1040;
+            transition: background 0.2s ease;
+        }
+
+        body.light-mode .uims-header {
+            background: rgba(255, 255, 255, 0.96);
+            border-bottom: 1px solid rgba(11, 19, 41, 0.1);
+        }
+
+        .header-brand {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            text-decoration: none;
+            color: var(--text-main);
+            font-weight: 700;
+            font-size: 1.25rem;
+        }
+
+        .header-brand i {
+            color: var(--uims-gold);
+            font-size: 1.4rem;
+        }
+
+        .header-brand .brand-gold {
+            color: var(--uims-gold);
+        }
+
+        .header-search-form {
+            flex: 1;
+            max-width: 480px;
+            margin: 0 1.5rem;
+        }
+
+        .header-search-input {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-main);
+            border-radius: 9999px;
+            padding: 0.45rem 1.1rem 0.45rem 2.4rem;
+            font-size: 0.9rem;
+            width: 100%;
+            transition: all 0.2s ease;
+        }
+
+        body.light-mode .header-search-input {
+            background: #f1f5f9;
+            border-color: #cbd5e1;
+            color: #0f172a;
+        }
+
+        .header-search-input:focus {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: var(--uims-gold);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.2);
+        }
+
+        .header-search-wrapper {
+            position: relative;
+        }
+
+        .header-search-icon {
+            position: absolute;
+            left: 0.9rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .btn-header-icon {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-main);
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        body.light-mode .btn-header-icon {
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        .btn-header-icon:hover {
+            background: rgba(212, 175, 55, 0.15);
+            border-color: var(--uims-gold);
+            color: var(--uims-gold);
+        }
+
+        .badge-notification {
+            position: absolute;
+            top: -3px;
+            right: -3px;
+            background: #ef4444;
+            color: #fff;
+            font-size: 0.65rem;
+            font-weight: 700;
+            padding: 0.15rem 0.35rem;
+            border-radius: 9999px;
+            line-height: 1;
+        }
+
+        .user-status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.3rem 0.8rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-subtle);
+            border-radius: 9999px;
+            font-size: 0.85rem;
+        }
+
+        body.light-mode .user-status-pill {
+            background: #f8fafc;
+            border-color: #e2e8f0;
+        }
+
+        .role-badge {
+            background: var(--uims-gold);
+            color: #0b1329;
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 0.15rem 0.45rem;
+            border-radius: 4px;
+            text-transform: uppercase;
+        }
+
+        /* Sidebar */
+        .uims-sidebar {
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: calc(var(--sidebar-width) * -1);
+            width: var(--sidebar-width);
+            background: var(--uims-navy);
+            border-right: 1px solid var(--border-color);
+            padding: 1.25rem 1rem;
+            display: flex;
+            flex-direction: column;
+            z-index: 1050;
+            transition: left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow-y: auto;
+        }
+
+        body.light-mode .uims-sidebar {
+            background: #ffffff;
+            border-right: 1px solid #e2e8f0;
+        }
+
+        .uims-sidebar.sidebar-open {
+            left: 0;
+        }
+
+        .sidebar-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.65);
+            backdrop-filter: blur(2px);
+            z-index: 1045;
+            display: none;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .sidebar-overlay.active {
+            display: block;
+            opacity: 1;
+        }
+
+        .sidebar-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom: 1.25rem;
+            border-bottom: 1px solid var(--border-subtle);
+            margin-bottom: 1rem;
+        }
+
+        .sidebar-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--uims-gold);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .sidebar-close-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 0.25rem;
+            border-radius: 4px;
+        }
+
+        .sidebar-close-btn:hover {
+            color: var(--text-main);
+        }
+
+        .sidebar-section-title {
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--uims-gold);
+            margin: 1rem 0 0.4rem 0.6rem;
+            opacity: 0.85;
+        }
+
+        .sidebar-nav {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .sidebar-nav-item {
+            margin-bottom: 0.25rem;
+        }
+
+        .sidebar-nav-link {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.65rem 0.85rem;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            border-radius: var(--radius-md);
+            transition: all 0.2s ease;
+        }
+
+        .sidebar-nav-link i {
+            font-size: 1rem;
+            width: 20px;
+            text-align: center;
+            color: var(--text-muted);
+            transition: color 0.2s ease;
+        }
+
+        .sidebar-nav-link:hover {
+            color: var(--text-main);
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        body.light-mode .sidebar-nav-link:hover {
+            background: #f1f5f9;
+            color: #0f172a;
+        }
+
+        .sidebar-nav-link:hover i {
+            color: var(--uims-gold);
+        }
+
+        .sidebar-nav-link.active {
+            color: #0b1329;
+            background: var(--uims-gold);
+            font-weight: 600;
+        }
+
+        .sidebar-nav-link.active i {
+            color: #0b1329;
+        }
+
+        /* Layout Container */
+        .uims-main-container {
+            margin-top: var(--header-height);
+            flex: 1;
+            padding: 2rem 1.5rem;
+            max-width: 1360px;
+            width: 100%;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* Cards & Surfaces */
+        .uims-card {
+            background: var(--surface-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            backdrop-filter: blur(8px);
+        }
+
+        body.light-mode .uims-card {
+            box-shadow: 0 4px 16px rgba(11, 19, 41, 0.05);
+        }
+
+        .card-gold-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border-subtle);
+            padding-bottom: 0.9rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .card-gold-header h2,
+        .card-gold-header h3,
+        .card-gold-header h4 {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--uims-gold);
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Buttons */
+        .btn-uims-gold {
+            background: var(--uims-gold);
+            color: #0b1329;
+            font-weight: 600;
+            border: 1px solid var(--uims-gold);
+            border-radius: var(--radius-md);
+            padding: 0.45rem 1rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .btn-uims-gold:hover {
+            background: var(--uims-gold-hover);
+            border-color: var(--uims-gold-hover);
+            color: #0b1329;
+            box-shadow: 0 2px 10px rgba(212, 175, 55, 0.3);
+        }
+
+        .btn-uims-outline {
+            background: transparent;
+            color: var(--uims-gold);
+            border: 1px solid var(--uims-gold);
+            font-weight: 500;
+            border-radius: var(--radius-md);
+            padding: 0.45rem 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .btn-uims-outline:hover {
+            background: rgba(212, 175, 55, 0.12);
+            color: var(--uims-gold);
+            border-color: var(--uims-gold);
+        }
+
+        /* Accessibility Drawer (LibraryHub-inspired) */
+        .a11y-drawer {
+            position: fixed;
+            top: 0;
+            right: -360px;
+            width: 350px;
+            height: 100vh;
+            background: var(--uims-navy);
+            border-left: 1px solid var(--border-color);
+            z-index: 1060;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            transition: right 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: -5px 0 25px rgba(0, 0, 0, 0.4);
+        }
+
+        body.light-mode .a11y-drawer {
+            background: #ffffff;
+            border-left: 1px solid #e2e8f0;
+        }
+
+        .a11y-drawer.open {
+            right: 0;
+        }
+
+        .a11y-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border-subtle);
+            margin-bottom: 1.25rem;
+        }
+
+        .a11y-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--uims-gold);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .a11y-control-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .a11y-group-label {
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            margin-bottom: 0.6rem;
+        }
+
+        .font-btn-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.5rem;
+        }
+
+        .a11y-btn {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-main);
+            padding: 0.5rem 0.75rem;
+            border-radius: var(--radius-md);
+            font-size: 0.85rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+            transition: all 0.2s ease;
+            width: 100%;
+        }
+
+        body.light-mode .a11y-btn {
+            background: #f1f5f9;
+            color: #0f172a;
+        }
+
+        .a11y-btn:hover {
+            border-color: var(--uims-gold);
+            color: var(--uims-gold);
+        }
+
+        .a11y-btn.active {
+            background: rgba(212, 175, 55, 0.2);
+            border-color: var(--uims-gold);
+            color: var(--uims-gold);
+            font-weight: 600;
+        }
+
+        .voice-waveform {
+            display: none;
+            gap: 3px;
+            justify-content: center;
+            align-items: center;
+            height: 20px;
+            margin: 0.5rem 0;
+        }
+
+        .voice-waveform.active {
+            display: flex;
+        }
+
+        .voice-bar {
+            width: 3px;
+            height: 100%;
+            background: var(--uims-gold);
+            animation: pulse 1s infinite alternate ease-in-out;
+        }
+
+        .voice-bar:nth-child(2) { animation-delay: 0.2s; }
+        .voice-bar:nth-child(3) { animation-delay: 0.4s; }
+        .voice-bar:nth-child(4) { animation-delay: 0.6s; }
+        .voice-bar:nth-child(5) { animation-delay: 0.8s; }
+
+        @keyframes pulse {
+            0% { transform: scaleY(0.2); }
+            100% { transform: scaleY(1); }
+        }
+
+        /* Floating Accessibility Trigger FAB */
+        .a11y-fab {
+            position: fixed;
+            bottom: 1.5rem;
+            right: 1.5rem;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--uims-gold);
+            color: #0b1329;
+            border: none;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            cursor: pointer;
+            z-index: 1030;
+            transition: all 0.2s ease;
+        }
+
+        .a11y-fab:hover {
+            transform: scale(1.08);
+            background: var(--uims-gold-hover);
+        }
+
+        /* Footer */
+        .uims-footer {
+            background: rgba(11, 19, 41, 0.95);
+            border-top: 1px solid var(--border-color);
+            padding: 1.25rem 1.5rem;
+            text-align: center;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: auto;
+        }
+
+        body.light-mode .uims-footer {
+            background: #ffffff;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        @media (max-width: 768px) {
+            .header-search-form { display: none; }
+            .uims-main-container { padding: 1.25rem 1rem; }
+        }
+    </style>
+
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    <!-- Top Navigation Header -->
+    <header class="uims-header">
+        <div class="d-flex align-items-center gap-3">
+            <button class="btn-header-icon" id="sidebar-toggle" aria-label="Toggle navigation sidebar">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+            <a href="{% url 'library:index' %}" class="header-brand">
+                <i class="fa-solid fa-book-bookmark"></i>
+                <span>UIMS <span class="brand-gold">LibraryHub</span></span>
+            </a>
+        </div>
+
+        <!-- Catalog Search -->
+        <form class="header-search-form" action="{% url 'library:index' %}" method="get">
+            <div class="header-search-wrapper">
+                <i class="fa-solid fa-magnifying-glass header-search-icon"></i>
+                <input type="text" name="q" class="header-search-input" placeholder="Search by title, author, ISBN or category..." value="{{ search_query|default:'' }}">
+            </div>
+        </form>
+
+        <!-- Right Header Actions -->
+        <div class="header-actions">
+            <!-- Notifications -->
+            <a href="{% url 'notifications:inbox' %}" class="btn-header-icon" title="Notifications">
+                <i class="fa-solid fa-bell"></i>
+                {% if unread_notification_count and unread_notification_count > 0 %}
+                    <span class="badge-notification">{{ unread_notification_count }}</span>
+                {% endif %}
+            </a>
+
+            <!-- Accessibility Trigger -->
+            <button class="btn-header-icon" id="a11y-header-btn" title="Accessibility & Voice Controls (Alt+A)">
+                <i class="fa-solid fa-universal-access"></i>
+            </button>
+
+            <!-- User Status Pill -->
+            {% if user.is_authenticated %}
+                <div class="user-status-pill d-none d-md-inline-flex">
+                    <i class="fa-solid fa-user-circle text-gold"></i>
+                    <span>{{ user.get_short_name|default:user.username }}</span>
+                    <span class="role-badge">{{ user.get_role_display }}</span>
+                </div>
+            {% endif %}
+        </div>
+    </header>
+
+    <!-- Sidebar Overlay -->
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+    <!-- Collapsible Sidebar -->
+    <aside class="uims-sidebar" id="uims-sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-title">
+                <i class="fa-solid fa-book-bookmark"></i>
+                <span>LibraryHub</span>
+            </div>
+            <button class="sidebar-close-btn" id="sidebar-close" aria-label="Close sidebar">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <!-- Navigation Sections -->
+        <div class="sidebar-section-title">Circulation & Catalogue</div>
+        <ul class="sidebar-nav">
+            <li class="sidebar-nav-item">
+                <a href="{% url 'library:index' %}" class="sidebar-nav-link {% if request.resolver_match.url_name == 'index' %}active{% endif %}">
+                    <i class="fa-solid fa-book-open"></i>
+                    <span>Book Catalogue</span>
+                </a>
+            </li>
+            <li class="sidebar-nav-item">
+                <a href="{% url 'library:circulation_history' %}" class="sidebar-nav-link {% if request.resolver_match.url_name == 'circulation_history' %}active{% endif %}">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                    <span>Circulation History</span>
+                </a>
+            </li>
+            {% if user.role in "STUDENT,LECTURER" %}
+                <li class="sidebar-nav-item">
+                    <a href="{% url 'library:account' %}" class="sidebar-nav-link {% if request.resolver_match.url_name == 'account' %}active{% endif %}">
+                        <i class="fa-solid fa-user-graduate"></i>
+                        <span>My Library Account</span>
+                    </a>
+                </li>
+            {% endif %}
+        </ul>
+
+        {% if is_librarian or user.is_superuser or user.role == "ADMIN" %}
+            <div class="sidebar-section-title">Staff Administration</div>
+            <ul class="sidebar-nav">
+                <li class="sidebar-nav-item">
+                    <a href="{% url 'library:reports' %}" class="sidebar-nav-link {% if request.resolver_match.url_name == 'reports' %}active{% endif %}">
+                        <i class="fa-solid fa-chart-pie"></i>
+                        <span>Reports & Analytics</span>
+                    </a>
+                </li>
+                <li class="sidebar-nav-item">
+                    <a href="{% url 'library:copy_labels' %}" class="sidebar-nav-link {% if request.resolver_match.url_name in 'copy_labels,copy_label' %}active{% endif %}">
+                        <i class="fa-solid fa-barcode"></i>
+                        <span>Barcode & QR Labels</span>
+                    </a>
+                </li>
+                {% if user.is_staff %}
+                    <li class="sidebar-nav-item">
+                        <a href="{% url 'admin:index' %}" class="sidebar-nav-link">
+                            <i class="fa-solid fa-shield-halved"></i>
+                            <span>Django Admin</span>
+                        </a>
+                    </li>
+                {% endif %}
+            </ul>
+        {% endif %}
+
+        <div class="sidebar-section-title">University Services</div>
+        <ul class="sidebar-nav">
+            <li class="sidebar-nav-item">
+                <a href="{% url 'dashboard_redirect' %}" class="sidebar-nav-link">
+                    <i class="fa-solid fa-gauge-high"></i>
+                    <span>UIMS Portal</span>
+                </a>
+            </li>
+            <li class="sidebar-nav-item">
+                <a href="{% url 'notifications:inbox' %}" class="sidebar-nav-link">
+                    <i class="fa-solid fa-envelope"></i>
+                    <span>Notifications</span>
+                </a>
+            </li>
+            <li class="sidebar-nav-item">
+                <a href="{% url 'password_change' %}" class="sidebar-nav-link">
+                    <i class="fa-solid fa-key"></i>
+                    <span>Change Password</span>
+                </a>
+            </li>
+            <li class="sidebar-nav-item">
+                <form action="{% url 'logout' %}" method="post" class="d-inline w-100">
+                    {% csrf_token %}
+                    <button type="submit" class="sidebar-nav-link w-100 text-start border-0 bg-transparent">
+                        <i class="fa-solid fa-right-from-bracket text-danger"></i>
+                        <span class="text-danger">Log Out</span>
+                    </button>
+                </form>
+            </li>
+        </ul>
+    </aside>
+
+    <!-- Accessibility & Voice Control Drawer -->
+    <div class="a11y-drawer" id="a11y-drawer">
+        <div class="a11y-header">
+            <div class="a11y-title">
+                <i class="fa-solid fa-universal-access"></i>
+                <span>Accessibility Hub</span>
+            </div>
+            <button class="sidebar-close-btn" id="a11y-close-btn" aria-label="Close accessibility panel">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <!-- Color Theme -->
+        <div class="a11y-control-group">
+            <div class="a11y-group-label"><i class="fa-solid fa-palette me-1"></i> Theme & Contrast</div>
+            <div class="d-flex flex-column gap-2">
+                <button class="a11y-btn" id="a11y-theme-btn">
+                    <i class="fa-solid fa-sun me-1"></i> Switch to Light Mode
+                </button>
+                <button class="a11y-btn" id="a11y-contrast-btn">
+                    <i class="fa-solid fa-circle-half-stroke me-1"></i> High Contrast Mode
+                </button>
+            </div>
+        </div>
+
+        <!-- Typography -->
+        <div class="a11y-control-group">
+            <div class="a11y-group-label"><i class="fa-solid fa-font me-1"></i> Reading Typography</div>
+            <div class="font-btn-grid">
+                <button class="a11y-btn font-btn active" data-font="Inter">Inter</button>
+                <button class="a11y-btn font-btn" data-font="Open Sans">Open Sans</button>
+                <button class="a11y-btn font-btn" data-font="Lexend">Lexend</button>
+                <button class="a11y-btn font-btn" data-font="Georgia">Georgia</button>
+            </div>
+        </div>
+
+        <!-- Text to Speech -->
+        <div class="a11y-control-group">
+            <div class="a11y-group-label"><i class="fa-solid fa-volume-high me-1"></i> Text-to-Speech</div>
+            <div class="d-flex gap-2">
+                <button class="a11y-btn" id="a11y-read-page-btn">
+                    <i class="fa-solid fa-play me-1"></i> Read Page
+                </button>
+                <button class="a11y-btn" id="a11y-stop-read-btn">
+                    <i class="fa-solid fa-stop me-1"></i> Stop
+                </button>
+            </div>
+        </div>
+
+        <!-- Voice Navigation (Real UIMS Routes) -->
+        <div class="a11y-control-group">
+            <div class="a11y-group-label"><i class="fa-solid fa-microphone me-1"></i> Voice Command Navigation</div>
+            <button class="a11y-btn mb-2" id="voice-toggle-btn">
+                <i class="fa-solid fa-microphone me-1"></i> Start Voice Command
+            </button>
+            <div class="voice-waveform" id="voice-waveform">
+                <div class="voice-bar"></div>
+                <div class="voice-bar"></div>
+                <div class="voice-bar"></div>
+                <div class="voice-bar"></div>
+                <div class="voice-bar"></div>
+            </div>
+            <div class="small p-2 rounded bg-black bg-opacity-25 border border-secondary border-opacity-25">
+                <div class="text-muted" style="font-size: 0.75rem;">Status:</div>
+                <div id="voice-status-text" class="text-warning small">Ready. Say "Help" for commands.</div>
+            </div>
+            <div class="mt-2 text-muted" style="font-size: 0.75rem;">
+                Commands: <em>"Catalogue"</em>, <em>"History"</em>, <em>"My Account"</em>, <em>"Reports"</em>, <em>"Labels"</em>, <em>"Portal"</em>, <em>"Read Page"</em>, <em>"Stop"</em>
+            </div>
+        </div>
+
+        <!-- Reset Button -->
+        <div class="mt-auto pt-3 border-top border-secondary border-opacity-25">
+            <button class="a11y-btn text-danger" id="a11y-reset-btn">
+                <i class="fa-solid fa-rotate-left me-1"></i> Reset Accessibility Preferences
+            </button>
+        </div>
+    </div>
+
+    <!-- Floating Action Button -->
+    <button class="a11y-fab" id="a11y-fab" title="Accessibility & Voice Controls (Alt+A)">
+        <i class="fa-solid fa-universal-access"></i>
+    </button>
+
+    <!-- Main Content Container -->
+    <main class="uims-main-container">
+        <!-- System Alerts / Flash Messages -->
+        {% if messages %}
+            <div class="mb-4">
+                {% for message in messages %}
+                    <div class="alert alert-{% if message.tags == 'error' %}danger{% elif message.tags == 'warning' %}warning{% elif message.tags == 'success' %}success{% else %}info{% endif %} alert-dismissible fade show d-flex align-items-center gap-2" role="alert">
+                        {% if message.tags == 'error' %}
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                        {% elif message.tags == 'warning' %}
+                            <i class="fa-solid fa-circle-exclamation"></i>
+                        {% elif message.tags == 'success' %}
+                            <i class="fa-solid fa-circle-check"></i>
+                        {% else %}
+                            <i class="fa-solid fa-circle-info"></i>
+                        {% endif %}
+                        <div class="flex-grow-1">{{ message }}</div>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="uims-footer">
+        <div>UIMS &copy; 2026 University Integrated Management System &bull; LibraryHub Engine</div>
+        <div class="small text-muted mt-1">Role-protected, secure university library circulation and catalogue infrastructure.</div>
+    </footer>
+
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Accessibility & UI Logic -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // ── Sidebar Controls ─────────────────────────────────────
+            const sidebar = document.getElementById('uims-sidebar');
+            const overlay = document.getElementById('sidebar-overlay');
+            const openBtn = document.getElementById('sidebar-toggle');
+            const closeBtn = document.getElementById('sidebar-close');
+
+            function toggleSidebar() {
+                const isOpen = sidebar.classList.toggle('sidebar-open');
+                overlay.classList.toggle('active', isOpen);
+            }
+            function closeSidebar() {
+                sidebar.classList.remove('sidebar-open');
+                overlay.classList.remove('active');
+            }
+
+            openBtn && openBtn.addEventListener('click', toggleSidebar);
+            closeBtn && closeBtn.addEventListener('click', closeSidebar);
+            overlay && overlay.addEventListener('click', () => {
+                closeSidebar();
+                closeA11y();
+            });
+
+            // ── Accessibility Drawer ─────────────────────────────────
+            const a11yDrawer = document.getElementById('a11y-drawer');
+            const a11yFab = document.getElementById('a11y-fab');
+            const a11yHeaderBtn = document.getElementById('a11y-header-btn');
+            const a11yCloseBtn = document.getElementById('a11y-close-btn');
+
+            function toggleA11y() {
+                const isOpen = a11yDrawer.classList.toggle('open');
+                overlay.classList.toggle('active', isOpen);
+            }
+            function closeA11y() {
+                a11yDrawer.classList.remove('open');
+                overlay.classList.remove('active');
+            }
+
+            a11yFab && a11yFab.addEventListener('click', toggleA11y);
+            a11yHeaderBtn && a11yHeaderBtn.addEventListener('click', toggleA11y);
+            a11yCloseBtn && a11yCloseBtn.addEventListener('click', closeA11y);
+
+            // ── Typography Switching ─────────────────────────────────
+            const fontMap = {
+                'Inter': "'Inter', sans-serif",
+                'Open Sans': "'Open Sans', sans-serif",
+                'Lexend': "'Lexend', sans-serif",
+                'Georgia': "'Georgia', serif"
+            };
+
+            function applyFont(fontName) {
+                document.body.style.fontFamily = fontMap[fontName] || fontMap['Inter'];
+                document.querySelectorAll('.font-btn').forEach(btn => {
+                    btn.classList.toggle('active', btn.dataset.font === fontName);
+                });
+            }
+
+            const savedFont = localStorage.getItem('uims_a11y_font') || 'Inter';
+            applyFont(savedFont);
+
+            document.querySelectorAll('.font-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const font = btn.dataset.font;
+                    applyFont(font);
+                    localStorage.setItem('uims_a11y_font', font);
+                });
+            });
+
+            // ── Theme & High Contrast ────────────────────────────────
+            const themeBtn = document.getElementById('a11y-theme-btn');
+            const contrastBtn = document.getElementById('a11y-contrast-btn');
+
+            function syncThemeUI(isLight) {
+                themeBtn.innerHTML = isLight 
+                    ? '<i class="fa-solid fa-moon me-1"></i> Switch to Dark Mode'
+                    : '<i class="fa-solid fa-sun me-1"></i> Switch to Light Mode';
+                themeBtn.classList.toggle('active', isLight);
+            }
+
+            if (localStorage.getItem('uims_a11y_light') === '1') {
+                document.body.classList.add('light-mode');
+                syncThemeUI(true);
+            }
+
+            if (localStorage.getItem('uims_a11y_contrast') === '1') {
+                document.body.classList.add('high-contrast');
+                contrastBtn.classList.add('active');
+            }
+
+            themeBtn && themeBtn.addEventListener('click', () => {
+                const isLight = document.body.classList.toggle('light-mode');
+                localStorage.setItem('uims_a11y_light', isLight ? '1' : '0');
+                syncThemeUI(isLight);
+            });
+
+            contrastBtn && contrastBtn.addEventListener('click', () => {
+                const isHc = document.body.classList.toggle('high-contrast');
+                localStorage.setItem('uims_a11y_contrast', isHc ? '1' : '0');
+                contrastBtn.classList.toggle('active', isHc);
+            });
+
+            // ── Reset Preferences ────────────────────────────────────
+            document.getElementById('a11y-reset-btn')?.addEventListener('click', () => {
+                localStorage.removeItem('uims_a11y_font');
+                localStorage.removeItem('uims_a11y_light');
+                localStorage.removeItem('uims_a11y_contrast');
+                document.body.classList.remove('light-mode', 'high-contrast');
+                applyFont('Inter');
+                syncThemeUI(false);
+                contrastBtn.classList.remove('active');
+                if (window.speechSynthesis) window.speechSynthesis.cancel();
+            });
+
+            // ── Text-to-Speech ───────────────────────────────────────
+            function speak(text) {
+                if (!window.speechSynthesis) return;
+                window.speechSynthesis.cancel();
+                const utter = new SpeechSynthesisUtterance(text);
+                utter.lang = 'en-US';
+                utter.rate = 0.95;
+                window.speechSynthesis.speak(utter);
+            }
+
+            document.getElementById('a11y-read-page-btn')?.addEventListener('click', () => {
+                const mainText = document.querySelector('main')?.innerText || document.body.innerText;
+                speak(mainText.substring(0, 1000));
+            });
+
+            document.getElementById('a11y-stop-read-btn')?.addEventListener('click', () => {
+                if (window.speechSynthesis) window.speechSynthesis.cancel();
+            });
+
+            // ── Web Speech Voice Navigation (UIMS URLs) ───────────────
+            const voiceBtn = document.getElementById('voice-toggle-btn');
+            const statusText = document.getElementById('voice-status-text');
+            const waveform = document.getElementById('voice-waveform');
+            const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+            let recognition = null;
+            let isListening = false;
+
+            if (SR) {
+                recognition = new SR();
+                recognition.continuous = false;
+                recognition.interimResults = false;
+                recognition.lang = 'en-US';
+
+                recognition.onstart = () => {
+                    isListening = true;
+                    waveform.classList.add('active');
+                    statusText.textContent = "Listening... Speak your command.";
+                    voiceBtn.innerHTML = '<i class="fa-solid fa-stop me-1"></i> Stop Listening';
+                };
+
+                recognition.onend = () => {
+                    isListening = false;
+                    waveform.classList.remove('active');
+                    voiceBtn.innerHTML = '<i class="fa-solid fa-microphone me-1"></i> Start Voice Command';
+                };
+
+                recognition.onerror = (e) => {
+                    isListening = false;
+                    waveform.classList.remove('active');
+                    statusText.textContent = "Microphone error: " + e.error;
+                };
+
+                recognition.onresult = (event) => {
+                    const text = event.results[0][0].transcript.toLowerCase().trim();
+                    statusText.textContent = 'Command heard: "' + text + '"';
+                    handleVoiceCommand(text);
+                };
+            } else if (voiceBtn) {
+                voiceBtn.disabled = true;
+                voiceBtn.innerHTML = '<i class="fa-solid fa-ban me-1"></i> Voice Not Supported';
+                statusText.textContent = "Voice recognition requires Chrome or Edge.";
+            }
+
+            voiceBtn?.addEventListener('click', () => {
+                if (!recognition) return;
+                if (isListening) {
+                    recognition.stop();
+                } else {
+                    recognition.start();
+                }
+            });
+
+            function handleVoiceCommand(cmd) {
+                if (cmd.includes('home') || cmd.includes('portal')) {
+                    speak('Opening UIMS portal.');
+                    window.location.href = "{% url 'dashboard_redirect' %}";
+                } else if (cmd.includes('catalogue') || cmd.includes('catalog') || cmd.includes('book') || cmd.includes('dashboard')) {
+                    speak('Opening book catalogue.');
+                    window.location.href = "{% url 'library:index' %}";
+                } else if (cmd.includes('history') || cmd.includes('circulation') || cmd.includes('loans')) {
+                    speak('Opening circulation history.');
+                    window.location.href = "{% url 'library:circulation_history' %}";
+                } else if (cmd.includes('account')) {
+                    speak('Opening library account.');
+                    window.location.href = "{% url 'library:account' %}";
+                } else if (cmd.includes('report') || cmd.includes('analytics')) {
+                    speak('Opening library reports.');
+                    window.location.href = "{% url 'library:reports' %}";
+                } else if (cmd.includes('label') || cmd.includes('barcode')) {
+                    speak('Opening barcode labels.');
+                    window.location.href = "{% url 'library:copy_labels' %}";
+                } else if (cmd.includes('notification') || cmd.includes('inbox')) {
+                    speak('Opening notifications.');
+                    window.location.href = "{% url 'notifications:inbox' %}";
+                } else if (cmd.includes('read page')) {
+                    const mainText = document.querySelector('main')?.innerText || document.body.innerText;
+                    speak(mainText.substring(0, 1000));
+                } else if (cmd.includes('stop')) {
+                    if (window.speechSynthesis) window.speechSynthesis.cancel();
+                } else if (cmd.includes('help')) {
+                    speak('Available commands: Catalogue, History, My Account, Reports, Labels, Portal, Read Page, or Stop.');
+                } else {
+                    speak('Command not recognized. Say help for commands.');
+                }
+            }
+
+            // ── Keyboard Shortcuts ───────────────────────────────────
+            document.addEventListener('keydown', (e) => {
+                if (e.altKey && e.key.toLowerCase() === 'a') {
+                    e.preventDefault();
+                    toggleA11y();
+                } else if (e.altKey && e.key.toLowerCase() === 'v') {
+                    e.preventDefault();
+                    if (recognition) {
+                        isListening ? recognition.stop() : recognition.start();
+                    }
+                } else if (e.altKey && e.key.toLowerCase() === 'p') {
+                    e.preventDefault();
+                    const mainText = document.querySelector('main')?.innerText || document.body.innerText;
+                    speak(mainText.substring(0, 1000));
+                } else if (e.key === 'Escape') {
+                    closeSidebar();
+                    closeA11y();
+                    if (window.speechSynthesis) window.speechSynthesis.cancel();
+                    if (recognition && isListening) recognition.stop();
+                }
+            });
+        });
+    </script>
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

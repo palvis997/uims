@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Library | UIMS</title>
+    <style>
+        body {
+            color: #202b3c;
+            font-family: system-ui, sans-serif;
+            line-height: 1.5;
+            margin: 2rem auto;
+            max-width: 75rem;
+            padding: 0 1rem;
+        }
+        section {
+            border: 1px solid #d5dbe3;
+            border-radius: 0.4rem;
+            margin: 1rem 0;
+            padding: 1rem;
+        }
+        .grid {
+            display: grid;
+            gap: 1rem;
+            grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+        }
+        article {
+            border: 1px solid #d5dbe3;
+            border-radius: 0.35rem;
+            padding: 0.8rem;
+        }
+        label {
+            display: block;
+            margin-top: 0.5rem;
+        }
+        input, select, textarea {
+            box-sizing: border-box;
+            max-width: 100%;
+            padding: 0.4rem;
+        }
+        button {
+            background: #194f90;
+            border: 0;
+            border-radius: 0.2rem;
+            color: white;
+            cursor: pointer;
+            margin-top: 0.6rem;
+            padding: 0.55rem 0.8rem;
+        }
+        .message {
+            border-left: 4px solid #3569a8;
+            margin: 0.5rem 0;
+            padding: 0.5rem 1rem;
+        }
+        .search {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+<main>
+    <h1>UIMS Library</h1>
+    <p>
+        <a href="{% url 'notifications:inbox' %}">
+            Notifications ({{ unread_notification_count }})
+        </a>
+    </p>
+    <p>Search the catalog and review current loans.</p>
+    {% for message in messages %}
+        <p class="message" role="status">{{ message }}</p>
+    {% endfor %}
+
+    <section>
+        <h2>Catalog</h2>
+        <form method="get" class="search">
+            <label for="catalog-search">Title, author, ISBN, or category</label>
+            <input id="catalog-search" name="q" value="{{ search_query }}">
+            <button type="submit">Search</button>
+        </form>
+        <div class="grid">
+            {% for book in books %}
+                <article>
+                    <h3>{{ book.title }}</h3>
+                    <p>Author(s): {{ book.authors }}</p>
+                    <p>Category: {{ book.category }}</p>
+                    {% if book.isbn %}<p>ISBN: {{ book.isbn }}</p>{% endif %}
+                    {% if book.publisher %}<p>Publisher: {{ book.publisher }}</p>{% endif %}
+                    <p>Available copies: {{ book.available_copy_count }}</p>
+                </article>
+            {% empty %}
+                <p>No catalog entries match your search.</p>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section>
+        <h2>{% if is_librarian %}Current loans{% else %}My current loans{% endif %}</h2>
+        {% for loan in loans %}
+            <article>
+                <h3>{{ loan.copy.book.title }}</h3>
+                <p>Barcode: {{ loan.copy.barcode }}</p>
+                {% if is_librarian %}
+                    <p>Borrower: {{ loan.borrower }}</p>
+                {% endif %}
+                <p>Due date: {{ loan.due_date }}</p>
+                <p>Renewals used: {{ loan.renewed_count }} / {{ policy.maximum_renewals }}</p>
+                {% if loan.overdue_days %}
+                    <p>Overdue by {{ loan.overdue_days }} day(s); estimated fine KES {{ loan.estimated_overdue_fine }}.</p>
+                {% endif %}
+                <div class="grid">
+                    <form method="post" action="{% url 'library:renew' loan.pk %}">
+                        {% csrf_token %}
+                        <button type="submit">Renew loan</button>
+                    </form>
+                    {% if is_librarian %}
+                        <form method="post" action="{% url 'library:checkin' loan.pk %}">
+                            {% csrf_token %}
+                            <button type="submit">Record return</button>
+                        </form>
+                    {% endif %}
+                </div>
+            </article>
+        {% empty %}
+            <p>No active loans.</p>
+        {% endfor %}
+    </section>
+
+    {% if fines %}
+        <section>
+            <h2>Library fines</h2>
+            {% for fine in fines %}
+                {% if fine.loan.fine_balance %}
+                    <article>
+                        <h3>{{ fine.loan.copy.book.title }}</h3>
+                        <p>Fine assessed: KES {{ fine.amount_assessed }}</p>
+                        <p>Outstanding: KES {{ fine.loan.fine_balance }}</p>
+                        {% if is_librarian %}
+                            <form method="post"
+                                  action="{% url 'library:fine_transaction' fine.pk %}">
+                                {% csrf_token %}
+                                {{ fine_form.as_p }}
+                                <button type="submit">Record payment or waiver</button>
+                            </form>
+                        {% endif %}
+                    </article>
+                {% endif %}
+            {% endfor %}
+        </section>
+    {% endif %}
+
+    {% if is_librarian %}
+        <section>
+            <h2>Check out a copy</h2>
+            <form method="post" action="{% url 'library:checkout' %}">
+                {% csrf_token %}
+                {{ checkout_form.as_p }}
+                <button type="submit">Check out</button>
+            </form>
+        </section>
+        <section>
+            <h2>Catalog management</h2>
+            <div class="grid">
+                <form method="post" action="{% url 'library:create_category' %}">
+                    {% csrf_token %}
+                    <h3>Add category</h3>
+                    {{ category_form.as_p }}
+                    <button type="submit">Add category</button>
+                </form>
+                <form method="post" action="{% url 'library:create_book' %}">
+                    {% csrf_token %}
+                    <h3>Add book</h3>
+                    {{ book_form.as_p }}
+                    <button type="submit">Add book</button>
+                </form>
+                <form method="post" action="{% url 'library:add_copy' %}">
+                    {% csrf_token %}
+                    <h3>Add copy</h3>
+                    {{ copy_form.as_p }}
+                    <button type="submit">Add copy</button>
+                </form>
+            </div>
+        </section>
+        <section>
+            <h2>Circulation policy</h2>
+            <form method="post" action="{% url 'library:update_policy' %}">
+                {% csrf_token %}
+                {{ policy_form.as_p }}
+                <button type="submit">Save policy</button>
+            </form>
+        </section>
+    {% endif %}
+    <p><a href="{% url 'dashboard_redirect' %}">Back to dashboard</a></p>
+</main>
+</body>
+</html>

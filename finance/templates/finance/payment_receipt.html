@@ -1,0 +1,390 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Official Payment Receipt - {{ payment.reference }} | UIMS</title>
+
+    <style>
+        :root {
+            --primary: #123b63;
+            --primary-dark: #0a2540;
+            --accent: #2563eb;
+            --success: #166534;
+            --border-color: #cbd5e1;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: #f1f5f9;
+            color: var(--text-main);
+            padding: 30px 15px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .receipt-container {
+            width: 100%;
+            max-width: 780px;
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            border: 1px solid var(--border-color);
+            padding: 40px;
+            position: relative;
+        }
+
+        /* Top Action Bar (hidden in print) */
+        .action-bar {
+            width: 100%;
+            max-width: 780px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            padding: 9px 18px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+            border: none;
+        }
+
+        .btn-print {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-print:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-back {
+            background: #e2e8f0;
+            color: #334155;
+        }
+
+        .btn-back:hover {
+            background: #cbd5e1;
+        }
+
+        /* Receipt Header */
+        .receipt-header {
+            text-align: center;
+            border-bottom: 2px solid #0f172a;
+            padding-bottom: 20px;
+            margin-bottom: 26px;
+        }
+
+        .university-crest {
+            font-size: 38px;
+            margin-bottom: 6px;
+        }
+
+        .univ-name {
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            color: var(--primary);
+            text-transform: uppercase;
+        }
+
+        .bursar-office {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-muted);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-top: 3px;
+        }
+
+        .doc-title {
+            font-size: 16px;
+            font-weight: 800;
+            background: #f8fafc;
+            display: inline-block;
+            padding: 4px 16px;
+            border-radius: 4px;
+            border: 1px solid #e2e8f0;
+            margin-top: 12px;
+            color: #0f172a;
+            letter-spacing: 0.5px;
+        }
+
+        /* Meta Grid */
+        .meta-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+            margin-bottom: 24px;
+        }
+
+        .meta-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 14px 16px;
+        }
+
+        .meta-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            font-weight: 700;
+            margin-bottom: 3px;
+        }
+
+        .meta-val {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .meta-val.highlight {
+            color: var(--primary);
+            font-weight: 800;
+        }
+
+        /* Payment Ledger Table */
+        .receipt-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 24px 0;
+            font-size: 13px;
+        }
+
+        .receipt-table th {
+            background: #f1f5f9;
+            color: #334155;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 11px;
+            padding: 10px 14px;
+            border-top: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border-color);
+            text-align: left;
+        }
+
+        .receipt-table td {
+            padding: 12px 14px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .receipt-table tr.total-row td {
+            font-weight: 800;
+            font-size: 15px;
+            background: #f8fafc;
+            border-top: 2px solid #0f172a;
+            border-bottom: 2px solid #0f172a;
+            color: var(--primary);
+        }
+
+        /* Status Stamp */
+        .verification-badge {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #f0fdf4;
+            border: 1.5px solid #86efac;
+            border-radius: 8px;
+            padding: 14px 20px;
+            margin-top: 24px;
+        }
+
+        .badge-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .stamp-icon {
+            font-size: 28px;
+        }
+
+        .stamp-title {
+            font-weight: 800;
+            color: var(--success);
+            font-size: 14px;
+        }
+
+        .stamp-sub {
+            font-size: 12px;
+            color: #166534;
+        }
+
+        /* Signatures */
+        .signatures {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px dashed var(--border-color);
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .signature-line {
+            width: 200px;
+            border-top: 1px solid #94a3b8;
+            margin-top: 35px;
+            text-align: center;
+            padding-top: 4px;
+        }
+
+        /* Print styles */
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            .action-bar {
+                display: none !important;
+            }
+            .receipt-container {
+                border: none;
+                box-shadow: none;
+                padding: 10px;
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="action-bar">
+        <a href="{% url 'finance:student_account' %}" class="btn btn-back">
+            &larr; Return to Fee Account
+        </a>
+        <button onclick="window.print()" class="btn btn-print">
+            🖨️ Print / Save as PDF
+        </button>
+    </div>
+
+    <div class="receipt-container">
+        <div class="receipt-header">
+            <div class="university-crest">🎓</div>
+            <h1 class="univ-name">University Integrated Management System</h1>
+            <div class="bursar-office">Office of the University Bursar & Directorate of Finance</div>
+            <div class="doc-title">OFFICIAL PAYMENT RECEIPT</div>
+        </div>
+
+        <div class="meta-grid">
+            <div class="meta-card">
+                <div class="meta-label">Student Details</div>
+                <div class="meta-val highlight">{{ student.first_name }} {{ student.last_name }}</div>
+                <div class="meta-val" style="font-size: 12px; color: #475569; margin-top: 2px;">
+                    Admission No: <strong>{{ student.admission_number }}</strong>
+                </div>
+                <div class="meta-val" style="font-size: 12px; color: #64748b;">
+                    Programme: {{ student.programme.name }} ({{ student.programme.code }})
+                </div>
+            </div>
+
+            <div class="meta-card">
+                <div class="meta-label">Transaction Receipt Details</div>
+                <div class="meta-val highlight">Receipt No: {{ payment.reference }}</div>
+                <div class="meta-val" style="font-size: 12px; color: #475569; margin-top: 2px;">
+                    Date: <strong>{{ payment.paid_at|date:"d M Y, H:i" }} UTC</strong>
+                </div>
+                <div class="meta-val" style="font-size: 12px; color: #166534;">
+                    Payment Channel: <strong>{{ payment.get_method_display }} (STK Push)</strong>
+                </div>
+            </div>
+        </div>
+
+        <table class="receipt-table">
+            <thead>
+                <tr>
+                    <th>Item Description</th>
+                    <th>Payment Channel</th>
+                    <th>Reference / Receipt</th>
+                    <th style="text-align: right;">Amount (KES)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>
+                        <strong>
+                            {% if mpesa_payment and mpesa_payment.payment_type == "ACCOMMODATION" %}
+                                Accommodation / Hostel Bed Allocation Fee
+                            {% else %}
+                                Student Semester Tuition & Statutory Fees
+                            {% endif %}
+                        </strong>
+                        <div style="font-size: 11px; color: #64748b; margin-top: 2px;">
+                            Beneficiary: {{ student.admission_number }} — {{ student.first_name }} {{ student.last_name }}
+                        </div>
+                    </td>
+                    <td>{{ payment.get_method_display }}</td>
+                    <td><code>{{ payment.reference }}</code></td>
+                    <td style="text-align: right; font-weight: 700;">{{ payment.amount|floatformat:2 }}</td>
+                </tr>
+                <tr class="total-row">
+                    <td colspan="3">TOTAL AMOUNT PAID</td>
+                    <td style="text-align: right;">KES {{ payment.amount|floatformat:2 }}</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- Summary statement -->
+        <div style="display: flex; justify-content: space-between; font-size: 12px; color: #475569; background: #f8fafc; padding: 12px 16px; border-radius: 6px; border: 1px solid #e2e8f0; margin-top: 14px;">
+            <div>
+                <strong>Total Billed Fees:</strong> KES {{ total_invoiced|floatformat:2 }}
+            </div>
+            <div>
+                <strong>Total Cumulative Paid:</strong> KES {{ total_paid|floatformat:2 }}
+            </div>
+            <div>
+                <strong>Remaining Fee Balance:</strong>
+                <span style="color: {% if total_balance <= 0 %}#166534{% else %}#991b1b{% endif %}; font-weight: 700;">
+                    KES {{ total_balance|floatformat:2 }}
+                </span>
+            </div>
+        </div>
+
+        <div class="verification-badge">
+            <div class="badge-left">
+                <span class="stamp-icon">🛡️</span>
+                <div>
+                    <div class="stamp-title">AUTHENTICATED DIGITAL PAYMENT</div>
+                    <div class="stamp-sub">Confirmed via Safaricom Lipa Na M-Pesa Online Gateway</div>
+                </div>
+            </div>
+            <div style="text-align: right; font-size: 11px; color: #166534; font-family: monospace;">
+                DIGITAL REF: {{ payment.reference }}<br>
+                STATUS: VERIFIED & SETTLED
+            </div>
+        </div>
+
+        <div class="signatures">
+            <div>
+                <div>Printed on: {% now "d M Y, H:i" %}</div>
+                <div>University Finance System &copy; {% now "Y" %}</div>
+            </div>
+            <div class="signature-line">
+                University Bursar Authorized Stamp
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

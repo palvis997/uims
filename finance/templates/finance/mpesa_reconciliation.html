@@ -1,0 +1,403 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>M-Pesa Reconciliation & Audit Ledger | UIMS Finance</title>
+
+    <style>
+        :root {
+            --primary: #123b63;
+            --primary-dark: #0a2540;
+            --accent: #2563eb;
+            --success: #166534;
+            --warning: #92400e;
+            --danger: #991b1b;
+            --border-color: #e2e8f0;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: #f8fafc;
+            color: var(--text-main);
+            min-height: 100vh;
+        }
+
+        .topbar {
+            background: var(--primary);
+            color: white;
+            padding: 14px 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .brand-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: white;
+        }
+
+        .brand-badge {
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            font-weight: 800;
+            font-size: 13px;
+            padding: 5px 9px;
+            border-radius: 6px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 28px auto;
+            padding: 0 20px 60px;
+        }
+
+        .page-banner {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border-radius: 12px;
+            padding: 24px 30px;
+            margin-bottom: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .kpi-card {
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 18px 20px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .kpi-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: #cbd5e1;
+        }
+
+        .kpi-card.blue::before { background: #2563eb; }
+        .kpi-card.green::before { background: #16a34a; }
+        .kpi-card.amber::before { background: #d97706; }
+        .kpi-card.red::before { background: #dc2626; }
+
+        .kpi-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .kpi-val {
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--primary-dark);
+        }
+
+        /* Filter bar */
+        .filter-card {
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 16px 20px;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .filter-form {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            width: 100%;
+        }
+
+        .filter-input {
+            padding: 9px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 13px;
+            min-width: 220px;
+            flex: 1;
+        }
+
+        .filter-select {
+            padding: 9px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 13px;
+        }
+
+        .btn {
+            padding: 9px 16px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-primary { background: var(--accent); color: white; }
+        .btn-secondary { background: #e2e8f0; color: #334155; }
+
+        /* Table */
+        .table-card {
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        th {
+            background: #f8fafc;
+            color: #475569;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 11px;
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border-color);
+            text-align: left;
+        }
+
+        td {
+            padding: 14px 16px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        tr:hover td {
+            background: #f8fafc;
+        }
+
+        .badge {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 4px;
+            display: inline-block;
+        }
+
+        .badge-success { background: #dcfce7; color: #166534; }
+        .badge-pending { background: #fef3c7; color: #92400e; }
+        .badge-failed { background: #fee2e2; color: #991b1b; }
+        .badge-cancelled { background: #f1f5f9; color: #475569; }
+
+        .pagination {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 20px;
+            background: #f8fafc;
+            font-size: 13px;
+            border-top: 1px solid var(--border-color);
+        }
+    </style>
+</head>
+<body>
+
+    <header class="topbar">
+        <a href="{% url 'finance:dashboard' %}" class="brand-group">
+            <span class="brand-badge">UIMS</span>
+            <div>
+                <strong>University Finance & Bursar</strong>
+                <div style="font-size: 11px; color: #93c5fd;">M-Pesa STK Push Gateway Reconciliation</div>
+            </div>
+        </a>
+
+        <div>
+            <a href="{% url 'finance:dashboard' %}" class="btn btn-secondary" style="color: white; background: rgba(255,255,255,0.15);">
+                &larr; Back to Finance Dashboard
+            </a>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="page-banner">
+            <div>
+                <h1 style="font-size: 24px; font-weight: 800;">M-Pesa Online STK Push Reconciliation</h1>
+                <p style="color: #bfdbfe; font-size: 13px; margin-top: 4px;">
+                    Real-time transaction audit ledger for tuition and accommodation payments processed via Safaricom Daraja.
+                </p>
+            </div>
+            <div>
+                <span style="font-size: 12px; background: rgba(255,255,255,0.15); padding: 6px 12px; border-radius: 6px;">
+                    🔒 Idempotent Settle Protocol Active
+                </span>
+            </div>
+        </div>
+
+        <div class="kpi-grid">
+            <div class="kpi-card green">
+                <div class="kpi-label">Total Revenue Settled</div>
+                <div class="kpi-val">KES {{ total_amount_collected|floatformat:2 }}</div>
+            </div>
+            <div class="kpi-card blue">
+                <div class="kpi-label">Successful Payments</div>
+                <div class="kpi-val">{{ success_count }}</div>
+            </div>
+            <div class="kpi-card amber">
+                <div class="kpi-label">Pending STK Prompts</div>
+                <div class="kpi-val">{{ pending_count }}</div>
+            </div>
+            <div class="kpi-card red">
+                <div class="kpi-label">Failed / Cancelled</div>
+                <div class="kpi-val">{{ failed_count }}</div>
+            </div>
+        </div>
+
+        <div class="filter-card">
+            <form method="get" class="filter-form">
+                <input
+                    type="text"
+                    name="search"
+                    placeholder="Search by Admission No, Receipt No, Phone or Checkout ID..."
+                    value="{{ search }}"
+                    class="filter-input"
+                >
+                <select name="status" class="filter-select">
+                    <option value="">All Statuses</option>
+                    {% for code, label in statuses %}
+                        <option value="{{ code }}" {% if status_filter == code %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit" class="btn btn-primary">Filter Ledger</button>
+                {% if search or status_filter %}
+                    <a href="{% url 'finance:mpesa_reconciliation' %}" class="btn btn-secondary">Clear</a>
+                {% endif %}
+            </form>
+        </div>
+
+        <div class="table-card">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Initiated At</th>
+                        <th>Student</th>
+                        <th>Type</th>
+                        <th>Amount</th>
+                        <th>Phone Number</th>
+                        <th>M-Pesa Receipt</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for tx in transactions %}
+                        <tr>
+                            <td>
+                                <strong>{{ tx.initiated_at|date:"d M Y, H:i" }}</strong>
+                                <div style="font-size: 10px; color: #64748b; font-family: monospace;">{{ tx.checkout_request_id|truncatechars:20 }}</div>
+                            </td>
+                            <td>
+                                <strong>{{ tx.student.admission_number }}</strong>
+                                <div style="font-size: 11px; color: #64748b;">{{ tx.student.first_name }} {{ tx.student.last_name }}</div>
+                            </td>
+                            <td>
+                                <span style="font-size: 11px; font-weight: 600; text-transform: uppercase;">
+                                    {{ tx.get_payment_type_display }}
+                                </span>
+                            </td>
+                            <td style="font-weight: 700; color: var(--primary);">
+                                KES {{ tx.amount|floatformat:2 }}
+                            </td>
+                            <td><code>{{ tx.phone_number }}</code></td>
+                            <td>
+                                {% if tx.mpesa_receipt_number %}
+                                    <strong style="color: #166534;">{{ tx.mpesa_receipt_number }}</strong>
+                                {% else %}
+                                    <span style="color: #94a3b8;">—</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if tx.status == "SUCCESS" %}
+                                    <span class="badge badge-success">✓ Success</span>
+                                {% elif tx.status == "PENDING" %}
+                                    <span class="badge badge-pending">⏳ Pending</span>
+                                {% elif tx.status == "CANCELLED" %}
+                                    <span class="badge badge-cancelled">User Cancelled</span>
+                                {% elif tx.status == "TIMEOUT" %}
+                                    <span class="badge badge-cancelled">Timed Out</span>
+                                {% else %}
+                                    <span class="badge badge-failed">Failed</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if tx.student_payment %}
+                                    <a href="{% url 'finance:payment_receipt' tx.student_payment.pk %}" class="btn btn-secondary" style="padding: 4px 10px; font-size: 11px;">
+                                        View Receipt →
+                                    </a>
+                                {% else %}
+                                    <span style="font-size: 11px; color: #94a3b8;">{{ tx.result_desc|truncatechars:25 }}</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="8" style="text-align: center; padding: 40px; color: #64748b;">
+                                No M-Pesa STK transactions matching the current filters.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            {% if transactions.has_other_pages %}
+                <div class="pagination">
+                    <div>Showing page {{ transactions.number }} of {{ transactions.paginator.num_pages }}</div>
+                    <div style="display: flex; gap: 8px;">
+                        {% if transactions.has_previous %}
+                            <a href="?page={{ transactions.previous_page_number }}&status={{ status_filter }}&search={{ search }}" class="btn btn-secondary" style="padding: 4px 10px;">&laquo; Previous</a>
+                        {% endif %}
+                        {% if transactions.has_next %}
+                            <a href="?page={{ transactions.next_page_number }}&status={{ status_filter }}&search={{ search }}" class="btn btn-secondary" style="padding: 4px 10px;">Next &raquo;</a>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+</body>
+</html>
