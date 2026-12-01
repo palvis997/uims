@@ -151,3 +151,8 @@ These are planning estimates, not provider quotes.
 - Live external deployment was not attempted.
 - Migrations, DNS changes, live M-Pesa activation, and data migration remain
   explicitly blocked pending approval.
+- GitHub repository `palvis997/uims` was initialized and the initial deployment
+  commit was pushed.
+- Render account sign-in completed and the UIMS repository was recognized.
+- Paid Render web/PostgreSQL provisioning was declined; no paid resource,
+  database, service, or migration was created.
